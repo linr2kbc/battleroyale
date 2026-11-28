@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DROPZONE // BR — Interactive Drop-Spot &amp; POI Atlas</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0e1622;
+      --panel-alt: #121c2b;
+      --border: #1e2d42;
+      --cyan: #25d0f5;
+      --red: #ff3b5c;
+      --amber: #f5b82e;
+      --green: #1fd18b;
+      --text: #e6eef8;
+      --muted: #8496ae;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(31, 209, 139, 0.06), transparent 35%),
+        radial-gradient(circle at 82% 28%, rgba(37, 208, 245, 0.06), transparent 35%);
+    }
+
+    .status-bar {
+      background: #05090e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .status-online { color: var(--green); }
+
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(37, 208, 245, 0.25);
+    }
+
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .nav-btn {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      transition: 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-btn.active { background: var(--green); color: #04130d; border-color: var(--green); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--panel) 0%, #0b1320 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(31, 209, 139, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(31, 209, 139, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 { font-size: 26px; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 14px; max-width: 680px; }
+
+    .map-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .map-tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .map-tab:hover, .map-tab.active {
+      border-color: var(--green);
+      color: var(--text);
+      background: rgba(31, 209, 139, 0.12);
+    }
+
+    .atlas-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 860px) { .atlas-layout { grid-template-columns: 1fr; } }
+
+    /* Radar Map Canvas */
+    .radar-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .radar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-bottom: 14px;
+      color: var(--muted);
+    }
+
+    .radar-grid {
+      position: relative;
+      height: 410px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #070c14;
+      background-image:
+        linear-gradient(rgba(37, 208, 245, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 208, 245, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(31, 209, 139, 0.1) 0%, transparent 62%);
+      background-size: 36px 36px, 36px 36px, 100% 100%;
+      overflow: hidden;
+    }
+
+    .ring-circle {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border: 1.5px dashed rgba(37, 208, 245, 0.45);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .poi-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--panel-alt);
+      border: 1.5px solid var(--cyan);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .poi-pin.hot { border-color: var(--red); }
+    .poi-pin.safe { border-color: var(--green); }
+
+    .poi-pin:hover, .poi-pin.selected {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: var(--cyan);
+      color: #041019;
+      border-color: var(--cyan);
+      z-index: 5;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+    /* Intel Detail Card */
+    .intel-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .poi-tier {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .intel-panel h2 { font-size: 22px; margin-bottom: 6px; }
+    .intel-sub { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); margin-bottom: 16px; }
+
+    .stat-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box h3 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-box p { font-size: 14px; color: var(--text); }
+
+    footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="status-bar">
+    <div><span class="status-online">● SAT-RECON: ACTIVE</span> | TACTICAL POI &amp; ROTATION ATLAS</div>
+    <div>STORM POINT · URZIKSTAN · ERANGEL</div>
+  </div>
+
+  <header>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">◎</div>
+      <div>
+        <div class="brand-title">DROPZONE <span>// BR</span></div>
+        <div class="brand-sub">CHRONICLES &amp; TACTICAL META</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-btn">← DISPATCHES</a>
+      <a href="loadouts.html" class="nav-btn">APEX LOADOUTS</a>
+      <a href="ttk.html" class="nav-btn">TTK LAB</a>
+      <a href="maps.html" class="nav-btn active">POI ATLAS</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="badge">● TACTICAL DROP-SPOT PLANNER</span>
+        <h1>Competitive POI &amp; Ring Rotation Atlas</h1>
+        <p>Click any drop beacon on the tactical grid to inspect loot density, contested squad counts, and early-ring rotation paths for ranked and scrim lobbies.</p>
+      </div>
+    </section>
+
+    <div class="map-tabs">
+      <button class="map-tab active" onclick="loadMap('apex', this)">APEX // STORM POINT</button>
+      <button class="map-tab" onclick="loadMap('warzone', this)">WARZONE // URZIKSTAN</button>
+      <button class="map-tab" onclick="loadMap('pubg', this)">PUBG // ERANGEL</button>
+    </div>
+
+    <section class="atlas-layout">
+      <div class="radar-panel">
+        <div class="radar-header">
+          <span id="mapTitle">SECTOR: STORM POINT (ALGS / RANKED)</span>
+          <span id="poiCount">5 BEACONS</span>
+        </div>
+        <div class="radar-grid" id="radarGrid">
+          <div class="ring-circle"></div>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--red);"></span>HIGH-CONTEST HOT DROP</span>
+          <span><span class="dot" style="background:var(--cyan);"></span>BALANCED RANKED POI</span>
+          <span><span class="dot" style="background:var(--green);"></span>SAFE EDGE / FAST ROTATE</span>
+        </div>
+      </div>
+
+      <aside class="intel-panel" id="intelPanel">
+        <div>
+          <span class="poi-tier" id="poiBadge">HIGH-CONTEST // S-TIER LOOT</span>
+          <h2 id="poiName">Command Center</h2>
+          <div class="intel-sub" id="poiMeta">AVG CONTEST: 2–3 SQUADS · ARSENAL + STRONGHOLD ACCESS</div>
+          <div class="stat-box">
+            <h3>LOOT &amp; UPGRADE PRIORITY</h3>
+            <p id="poiLoot">Guaranteed Heavy/Energy Arsenals, triple vertical zip tiers, and immediate access to central Stronghold spawns.</p>
+          </div>
+          <div class="stat-box">
+            <h3>RING 1–2 ROTATION PLAN</h3>
+            <p id="poiRotate">Clear upper bunker within 60 seconds, hit the Gravity Cannon toward Storm Catcher or Cascade Falls, and claim high-ground rock cover early.</p>
+          </div>
+          <div class="stat-box">
+            <h3>RECOMMENDED COMP</h3>
+            <p id="poiComp">Newcastle / Wattson / Valkyrie or Bangalore for vertical hold + safe cross-open rotation.</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <div>DROPZONE // BR CHRONICLES — TACTICAL RECON ATLAS</div>
+    <div>CLICK ANY BEACON TO INSPECT ROTATION INTEL</div>
+  </footer>
+
+  <script>
+    const MAPS = {
+      apex: {
+        title: "SECTOR: STORM POINT (ALGS / RANKED)",
+        pois: [
+          { name: "Command Center", x: 52, y: 24, type: "hot", badge: "HIGH-CONTEST // S-TIER LOOT", meta: "AVG CONTEST: 2–3 SQUADS · CENTRAL BUNKER", loot: "Heavy & Energy Arsenals, triple vertical zip shafts, and fast access to northern Stronghold crates.", rotate: "Win top floor in under 60s, take the Gravity Cannon toward Cascade Falls, and hold choke rocks.", comp: "Newcastle · Catalyst · Valkyrie" },
+          { name: "Checkpoint", x: 24, y: 34, type: "hot", badge: "HOT DROP // EARLY KP", meta: "AVG CONTEST: 2–3 SQUADS · NW QUADRANT", loot: "Dense ground floor bins plus elevated catwalk loot ideal for fast Nemesis/C.A.R. kits.", rotate: "Rotate east through North Pad or south via Mill Spider nests depending on Ring 1 pull.", comp: "Bangalore · Bloodhound · Conduit" },
+          { name: "The Mill", x: 22, y: 64, type: "balanced", badge: "BALANCED // TRIPLE PILLAR", meta: "AVG CONTEST: 1–2 SQUADS · WEST EDGE", loot: "Three symmetrical loot buildings + central Spider den for fast EVO shield upgrades.", rotate: "Use Trident or southern coastal edge toward Barometer or Cenote Cave.", comp: "Wattson · Newcastle · Horizon" },
+          { name: "Storm Catcher", x: 76, y: 44, type: "balanced", badge: "BALANCED // HIGH GROUND", meta: "AVG CONTEST: 1–2 SQUADS · EAST RIDGE", loot: "Strong mid-range marksman sightlines and quick beacon scan on upper roof.", rotate: "Cannon straight into Command Center choke or wrap south around Launch Pad.", comp: "Crypto · Wattson · Pathfinder" },
+          { name: "Lightning Rod", x: 78, y: 20, type: "safe", badge: "SAFE EDGE // FAST ROTATE", meta: "AVG CONTEST: 0–1 SQUADS · NE PEAK", loot: "Uncontested full-squad purple/blue kit + guaranteed Ring Console at the summit.", rotate: "Take the long Gravity Cannon down to Thunder Watch for instant central positioning.", comp: "Valkyrie · Caustic · Fuse" }
+        ]
+      },
+      warzone: {
+        title: "SECTOR: URZIKSTAN (MW4 S1 RELOADED)",
+        pois: [
+          { name: "Old Town", x: 54, y: 48, type: "hot", badge: "HOT DROP // MAX CASH", meta: "AVG CONTEST: 4+ SQUADS · CENTER MAP", loot: "Highest concentration of Orange Supply Boxes, Buy Stations, and rapid Bounty contracts.", rotate: "Hold multi-story rooftops until loadout drop, then rotate via redeploy drones.", comp: "Superi-9 + MCW-X · Smoke +
