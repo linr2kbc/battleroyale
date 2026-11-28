@@ -1,1 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DROPZONE // BR — Apex Season 31 Meta Loadouts</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0e1622;
+      --panel-alt: #121c2b;
+      --border: #1e2d42;
+      --cyan: #25d0f5;
+      --red: #ff3b5c;
+      --amber: #f5b82e;
+      --green: #1fd18b;
+      --text: #e6eef8;
+      --muted: #8496ae;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(37, 208, 245, 0.06), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(255, 59, 92, 0.06), transparent 35%);
+    }
+
+    /* Top Status Ticker */
+    .status-bar {
+      background: #05090e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .status-online { color: var(--green); }
+    .status-alert { color: var(--red); }
+
+    /* Header */
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(37, 208, 245, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 17px;
+    }
+
+    .brand-title span { color: var(--cyan); }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      font-family: var(--font-mono
