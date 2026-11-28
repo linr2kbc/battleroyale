@@ -389,7 +389,7 @@
     <div>DROPZONE // BR — TACTICAL BATTLE ROYALE</div>
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
       <a href="https://youtube.com/linr2kbc" target="_blank" rel="noopener noreferrer" style="color:#ff3b5c;text-decoration:none;font-weight:700;">YOUTUBE SHORTS ↗</a>
-      <a href="https://x.com/LINR2KBC" target="_blank" rel="noopener noreferrer" style="color:#25d0f5;text-decoration:none;font-weight:700;">X / TWITTER ↗</a>
+      <a href="https://x.com/LINR2KBCE" target="_blank" rel="noopener noreferrer" style="color:#25d0f5;text-decoration:none;font-weight:700;">X / TWITTER ↗</a>
       <span>ALGS SCORING: 1ST=12, 2ND=9, 3RD=7, 4TH=5, 5TH=4 + 1 PT/KILL</span>
     </div>
   </footer>
@@ -436,3 +436,84 @@
       const rows = (BOARDS[currentBoard] || []).filter(r =>
         r.team.toLowerCase().includes(q) ||
         r.roster.toLowerCase().includes(q) ||
+        r.stat.toLowerCase().includes(q)
+      );
+
+      const body = document.getElementById("boardBody");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No matching squads found.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = rows.map(r => {
+        const badgeClass = r.rank <= 3 ? `rank-badge rank-${r.rank}` : "rank-badge";
+        return `
+          <tr>
+            <td><span class="${badgeClass}">${r.rank}</span></td>
+            <td><strong>${r.team}</strong></td>
+            <td style="color:var(--muted);">${r.roster}</td>
+            <td style="font-family:var(--font-mono);font-size:12px;">${r.stat}</td>
+            <td class="pts-cell">${r.score}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    const PLACE_PTS = { 1: 12, 2: 9, 3: 7, 4: 5, 5: 4, 6: 3, 7: 3, 8: 2, 9: 2, 10: 2, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1 };
+    let scrimData = JSON.parse(localStorage.getItem("dz_scrim_board") || "[]");
+
+    function addScrimScore() {
+      const name = document.getElementById("scrimTeam").value.trim();
+      const place = Math.min(20, Math.max(1, Number(document.getElementById("scrimPlace").value) || 20));
+      const kills = Math.max(0, Number(document.getElementById("scrimKills").value) || 0);
+      if (!name) return;
+
+      const earned = (PLACE_PTS[place] || 0) + kills;
+      const existing = scrimData.find(t => t.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.matches += 1;
+        existing.kills += kills;
+        existing.pts += earned;
+      } else {
+        scrimData.push({ name, matches: 1, kills, pts: earned });
+      }
+
+      scrimData.sort((a, b) => b.pts - a.pts || b.kills - a.kills);
+      localStorage.setItem("dz_scrim_board", JSON.stringify(scrimData));
+      document.getElementById("scrimTeam").value = "";
+      document.getElementById("scrimPlace").value = "";
+      document.getElementById("scrimKills").value = "";
+      renderScrim();
+    }
+
+    function resetScrim() {
+      scrimData = [];
+      localStorage.removeItem("dz_scrim_board");
+      renderScrim();
+    }
+
+    function renderScrim() {
+      const tbody = document.getElementById("scrimBody");
+      if (!scrimData.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">No scrim matches logged yet. Add a squad result above to calculate ALGS points.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = scrimData.map((t, i) => {
+        const badgeClass = i < 3 ? `rank-badge rank-${i + 1}` : "rank-badge";
+        return `
+          <tr>
+            <td><span class="${badgeClass}">${i + 1}</span></td>
+            <td><strong>${t.name}</strong></td>
+            <td>${t.matches}</td>
+            <td>${t.kills}</td>
+            <td class="pts-cell">${t.pts} PTS</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    renderBoard();
+    renderScrim();
+  </script>
+</body>
+</html>
