@@ -130,7 +130,7 @@
                     NET-SYNC: ONLINE
                 </span>
                 <span class="hidden sm:inline text-slate-600">|</span>
-                <span class="hidden sm:inline">DATE: NOV 28, 2026</span>
+                <span id="apiSyncStatus" class="hidden sm:inline text-cyan-400">API FEED: SYNCING...</span>
                 <span class="hidden md:inline text-slate-600">|</span>
                 <span class="hidden md:inline text-slate-300">ACTIVE INTEL: <span class="text-apex">APEX S30</span> • <span class="text-cyan-400">ALGS YEAR 6 SAPPORO</span></span>
             </div>
@@ -291,7 +291,7 @@
                         <button onclick="quickTagSearch('E-District')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-apex hover:text-apex transition-colors cursor-pointer">#EDistrictNight</button>
                         <button onclick="quickTagSearch('ALGS')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-cyan-400 hover:text-cyan-400 transition-colors cursor-pointer">#ALGSYear6</button>
                         <button onclick="quickTagSearch('Sapporo')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-cyan-400 hover:text-cyan-400 transition-colors cursor-pointer">#Sapporo2027</button>
-                        <button onclick="quickTagSearch('Anti-Cheat')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-emerald-400 hover:text-emerald-400 transition-colors cursor-pointer">#EAJavelin</button>
+                        <button onclick="quickTagSearch('LIVE API')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-emerald-400 hover:text-emerald-400 transition-colors cursor-pointer">#LiveAPIFeed</button>
                         <button onclick="quickTagSearch('Ranked')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-white hover:text-white transition-colors cursor-pointer">#Season30Ranked</button>
                     </div>
                 </div>
@@ -605,13 +605,97 @@
         let activeModalArticleId = null;
 
         function saveState() {
-            localStorage.setItem('dropzone_apex_articles_v1', JSON.stringify(articles));
+            const localOnly = articles.filter(a => !a.isRemote);
+            localStorage.setItem('dropzone_apex_articles_v1', JSON.stringify(localOnly));
             localStorage.setItem('dropzone_apex_bookmarks_v1', JSON.stringify(bookmarkedIds));
             updateSavedCounter();
         }
 
         function updateSavedCounter() {
             document.getElementById('savedCount').textContent = bookmarkedIds.length;
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        function sanitizeUrl(url) {
+            try {
+                const parsed = new URL(url, window.location.href);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    return parsed.href;
+                }
+            } catch (_) {}
+            return '';
+        }
+
+        async function loadRemoteIntel() {
+            const statusEl = document.getElementById('apiSyncStatus');
+            try {
+                const resp = await fetch('./data/apex-intel.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!resp.ok) {
+                    if (statusEl) statusEl.textContent = 'API FEED: STANDBY';
+                    return;
+                }
+                const data = await resp.json();
+                if (Array.isArray(data.news) && data.news.length > 0) {
+                    const remoteArticles = data.news.map((item, idx) => {
+                        const title = item.title || 'Apex Legends Official Update';
+                        const excerpt = item.short_desc || 'Official Apex Legends news dispatch pulled from live telemetry.';
+                        const safeLink = sanitizeUrl(item.link || '');
+                        const safeImg = sanitizeUrl(item.img || '');
+                        const safeTitle = escapeHTML(title);
+                        const safeExcerpt = escapeHTML(excerpt);
+
+                        return {
+                            id: 'api-news-' + idx + '-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32),
+                            featured: false,
+                            isRemote: true,
+                            category: 'Apex Legends',
+                            codeTag: 'LIVE API // EA NEWS',
+                            date: data.updatedAt ? new Date(data.updatedAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase() : 'LIVE FEED',
+                            readTime: '2 MIN READ',
+                            author: 'APEX OFFICIAL FEED',
+                            title: title,
+                            excerpt: excerpt,
+                            imgUrl: safeImg,
+                            tags: ['Apex Legends', 'LIVE API', 'Official News'],
+                            content: `
+                                ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" class="w-full rounded-lg border border-slateborder mb-5 max-h-80 object-cover">` : ''}
+                                <p>${safeExcerpt}</p>
+                                ${safeLink ? `<p class="mt-4"><a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-apex hover:bg-rose-500 text-white font-mono text-xs font-bold uppercase">Read Full Official EA Post ↗</a></p>` : ''}
+                            `,
+                            comments: []
+                        };
+                    });
+
+                    const existingIds = new Set(articles.map(a => a.id));
+                    const newItems = remoteArticles.filter(a => !existingIds.has(a.id));
+                    articles = [...newItems, ...articles];
+                    renderHero();
+                    renderArticles();
+                }
+
+                if (statusEl && data.updatedAt) {
+                    const syncTime = new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    statusEl.textContent = `API SYNCED: ${syncTime}`;
+                }
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'API FEED: LOCAL CACHE';
+            }
+        }
+
+        function renderCardMedia(article) {
+            if (article.imgUrl) {
+                return `<img src="${article.imgUrl}" alt="${escapeHTML(article.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'">`;
+            }
+            return generateTacticalSVG(article.codeTag);
         }
 
         function renderHero() {
@@ -630,7 +714,7 @@
                 <div class="bg-slatepanel border border-apex/40 rounded-lg overflow-hidden shadow-2xl relative group">
                     <div class="grid grid-cols-1 lg:grid-cols-12">
                         <div class="lg:col-span-5 relative min-h-[240px] lg:min-h-full overflow-hidden border-b lg:border-b-0 lg:border-r border-slateborder cursor-pointer" onclick="openArticleModal('${featured.id}')">
-                            ${generateTacticalSVG(featured.codeTag)}
+                            ${renderCardMedia(featured)}
                             <div class="absolute inset-0 scanlines pointer-events-none"></div>
                             <div class="absolute top-4 left-4 flex items-center gap-2">
                                 <span class="bg-apex text-white font-mono font-bold text-xs px-2.5 py-1 rounded uppercase tracking-wider shadow">
@@ -643,25 +727,25 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2.5 mb-3 font-mono text-xs">
                                     <span class="px-2.5 py-0.5 rounded bg-apex/15 text-apex border border-apex/40 font-bold uppercase">
-                                        ${featured.category}
+                                        ${escapeHTML(featured.category)}
                                     </span>
-                                    <span class="text-slate-400">${featured.date}</span>
+                                    <span class="text-slate-400">${escapeHTML(featured.date)}</span>
                                     <span class="text-slate-600">•</span>
-                                    <span class="text-slate-400">${featured.readTime}</span>
+                                    <span class="text-slate-400">${escapeHTML(featured.readTime)}</span>
                                 </div>
 
                                 <h1 onclick="openArticleModal('${featured.id}')" class="font-display font-bold text-2xl sm:text-4xl text-white hover:text-apex transition-colors leading-tight cursor-pointer mb-4">
-                                    ${featured.title}
+                                    ${escapeHTML(featured.title)}
                                 </h1>
 
                                 <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                                    ${featured.excerpt}
+                                    ${escapeHTML(featured.excerpt)}
                                 </p>
                             </div>
 
                             <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slateborder">
                                 <div class="font-mono text-xs text-slate-400">
-                                    BY <span class="text-slate-200 font-semibold">${featured.author}</span>
+                                    BY <span class="text-slate-200 font-semibold">${escapeHTML(featured.author)}</span>
                                 </div>
 
                                 <div class="flex items-center gap-2.5">
@@ -730,9 +814,10 @@
                 return `
                 <article class="bg-slatepanel border border-slateborder card-apex rounded-lg overflow-hidden flex flex-col justify-between transition-all duration-200 group">
                     <div>
-                        <div onclick="openArticleModal('${article.id}')" class="h-44 relative overflow-hidden border-b border-slateborder cursor-pointer">
-                            ${generateTacticalSVG(article.codeTag)}
+                        <div onclick="openArticleModal('${article.id}')" class="h-44 relative overflow-hidden border-b border-slateborder cursor-pointer bg-obsidian">
+                            ${renderCardMedia(article)}
                             <div class="absolute inset-0 scanlines pointer-events-none"></div>
+                            ${article.isRemote ? `<span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-mono text-[10px] font-bold">LIVE API</span>` : ''}
                             <button
                                 onclick="toggleBookmark('${article.id}', event)"
                                 title="${isSaved ? 'Remove Bookmark' : 'Bookmark Intel'}"
@@ -745,24 +830,24 @@
                         <div class="p-5">
                             <div class="flex items-center justify-between gap-2 mb-2.5 font-mono text-[11px]">
                                 <span class="px-2 py-0.5 rounded font-bold uppercase bg-apex/15 text-apex border border-apex/40">
-                                    ${article.category}
+                                    ${escapeHTML(article.category)}
                                 </span>
-                                <span class="text-slate-400">${article.date}</span>
+                                <span class="text-slate-400">${escapeHTML(article.date)}</span>
                             </div>
 
                             <h3 onclick="openArticleModal('${article.id}')" class="font-display font-bold text-xl text-white group-hover:text-apex transition-colors leading-snug mb-2.5 cursor-pointer">
-                                ${article.title}
+                                ${escapeHTML(article.title)}
                             </h3>
 
                             <p class="text-slate-400 text-sm leading-relaxed">
-                                ${article.excerpt}
+                                ${escapeHTML(article.excerpt)}
                             </p>
                         </div>
                     </div>
 
                     <div class="px-5 py-3.5 bg-obsidian/50 border-t border-slateborder flex items-center justify-between text-xs font-mono">
                         <div class="flex items-center gap-3 text-slate-400">
-                            <span>${article.readTime}</span>
+                            <span>${escapeHTML(article.readTime)}</span>
                             <span>•</span>
                             <span>${commentCount} COMMS</span>
                         </div>
@@ -862,7 +947,7 @@
             badge.textContent = article.category;
 
             document.getElementById('modalReadTime').textContent = article.readTime;
-            document.getElementById('modalBannerContainer').innerHTML = generateTacticalSVG(article.codeTag);
+            document.getElementById('modalBannerContainer').innerHTML = renderCardMedia(article);
             document.getElementById('modalTitle').textContent = article.title;
             document.getElementById('modalAuthor').textContent = article.author;
             document.getElementById('modalDate').textContent = article.date;
@@ -1013,16 +1098,6 @@
             document.getElementById('newsletterEmail').value = '';
         }
 
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag]));
-        }
-
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeArticleModal();
@@ -1030,10 +1105,11 @@
             }
         });
 
-        // Initialize App
+        // Initialize App & Load Live API Data
         updateSavedCounter();
         renderHero();
         renderArticles();
+        loadRemoteIntel();
 
         (function initSapporoCountdown() {
             const targetMs = new Date("2027-01-28T00:00:00Z").getTime();
