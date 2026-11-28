@@ -1425,6 +1425,36 @@
         updateSavedCounter();
         renderHero();
         renderArticles();
+      (function initSapporoCountdown() {
+        const targetMs = new Date("2027-01-28T00:00:00Z").getTime();
+        const daysEl = document.getElementById("sapporoDays");
+        const hoursEl = document.getElementById("sapporoHours");
+        const minsEl = document.getElementById("sapporoMins");
+        const secsEl = document.getElementById("sapporoSecs");
+        if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+        function updateTimer() {
+          const diff = targetMs - Date.now();
+          if (diff <= 0) {
+            daysEl.textContent = "00";
+            hoursEl.textContent = "00";
+            minsEl.textContent = "00";
+            secsEl.textContent = "LIVE";
+            return;
+          }
+          const totalSecs = Math.floor(diff / 1000);
+          daysEl.textContent = String(Math.floor(totalSecs / 86400)).padStart(2, "0");
+          hoursEl.textContent = String(Math.floor((totalSecs % 86400) / 3600)).padStart(2, "0");
+          minsEl.textContent = String(Math.floor((totalSecs % 3600) / 60)).padStart(2, "0");
+          secsEl.textContent = String(totalSecs % 60).padStart(2, "0");
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+      })();
+    </script>
+  </body>
+</html>
     </script>
 </body>
 </html>
