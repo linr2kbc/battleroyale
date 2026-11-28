@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DROPZONE // BR — Highlight Reels &amp; YouTube Shorts</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0e1622;
+      --panel-alt: #121c2b;
+      --border: #1e2d42;
+      --cyan: #25d0f5;
+      --red: #ff3b5c;
+      --green: #1fd18b;
+      --text: #e6eef8;
+      --muted: #8496ae;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 59, 92, 0.07), transparent 35%),
+        radial-gradient(circle at 82% 28%, rgba(37, 208, 245, 0.06), transparent 35%);
+    }
+
+    .status-bar {
+      background: #05090e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status-online { color: var(--green); }
+
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .nav-btn {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-btn.active { background: var(--red); color: #ffffff; border-color: var(--red); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--panel) 0%, #0b1320 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 26px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(255, 59, 92, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(255, 59, 92, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 { font-size: 26px; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 14px; }
+
+    /* Responsive 9:16 Shorts Grid */
+    .shorts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .short-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .short-frame {
+      width: 100%;
+      max-width: 315px;
+      aspect-ratio: 9 / 16;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #05090e;
+    }
+
+    .short-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .short-meta {
+      width: 100%;
+      max-width: 315px;
+      margin-top: 12px;
+    }
+
+    .short-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .short-title { font-size: 15px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="status-bar">
+    <div><span class="status-online">● VOD FEED: ONLINE</span> | VERTICAL COMBAT CLIPS &amp; SHORTS</div>
+    <div>9:16 TACTICAL REPLAY ARCHIVE</div>
+  </div>
+
+  <header>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">◎</div>
+      <div>
+        <div class="brand-title">DROPZONE <span>// BR</span></div>
+        <div class="brand-sub">CHRONICLES &amp; TACTICAL META</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-btn">← DISPATCHES</a>
+      <a href="loadouts.html" class="nav-btn">APEX LOADOUTS</a>
+      <a href="ttk.html" class="nav-btn">TTK LAB</a>
+      <a href="maps.html" class="nav-btn">POI ATLAS</a>
+      <a href="clips.html" class="nav-btn active">SHORTS &amp; CLIPS</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">● YOUTUBE SHORTS // COMBAT ARCHIVE</span>
+      <h1>Highlight Reels, 1v3 Clutches &amp; Meta Breakdowns</h1>
+      <p>Vertical 9:16 gameplay clips, movement tech, and weapon recoil tests straight from the DROPZONE channel.</p>
+    </section>
+
+    <section class="shorts-grid">
+      <!-- Short 1: Replace VIDEO_ID_1 -->
+      <article class="short-card">
+        <div class="short-frame">
+          <iframe
+            src="https://www.youtube.com/embed/VIDEO_ID_1"
+            title="Apex Legends Ranked Clutch Short"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="short-meta">
+          <div class="short-tag">APEX LEGENDS // RANKED</div>
+          <div class="short-title">End-Ring 1v3 Nemesis + C.A.R. Wipe</div>
+        </div>
+      </article>
+
+      <!-- Short 2: Replace VIDEO_ID_2 -->
+      <article class="short-card">
+        <div class="short-frame">
+          <iframe
+            src="https://www.youtube.com/embed/VIDEO_ID_2"
+            title="Warzone Movement & Loadout Short"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="short-meta">
+          <div class="short-tag">WARZONE // RESURGENCE</div>
+          <div class="short-title">Zero-Recoil MCW-X + Superi-9 Build</div>
+        </div>
+      </article>
+
+      <!-- Short 3: Replace VIDEO_ID_3 -->
+      <article class="short-card">
+        <div class="short-frame">
+          <iframe
+            src="https://www.youtube.com/embed/VIDEO_ID_3"
+            title="PUBG Squad Wipe Short"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="short-meta">
+          <div class="short-tag">PUBG // ERANGEL</div>
+          <div class="short-title">AUG A3 Bridge Hold Squad Wipe</div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
