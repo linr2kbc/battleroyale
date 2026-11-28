@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DROPZONE // BR — TTK &amp; Weapon Compare Lab</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0e1622;
+      --panel-alt: #121c2b;
+      --border: #1e2d42;
+      --cyan: #25d0f5;
+      --red: #ff3b5c;
+      --amber: #f5b82e;
+      --green: #1fd18b;
+      --text: #e6eef8;
+      --muted: #8496ae;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(37, 208, 245, 0.07), transparent 35%),
+        radial-gradient(circle at 80% 30%, rgba(255, 59, 92, 0.06), transparent 35%);
+    }
+
+    .status-bar {
+      background: #05090e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .status-online { color: var(--green); }
+
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(37, 208, 245, 0.25);
+    }
+
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .nav-btn {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      transition: 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-btn.active { background: var(--cyan); color: #041019; border-color: var(--cyan); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--panel) 0%, #0b1320 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(37, 208, 245, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(37, 208, 245, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 { font-size: 26px; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 14px; }
+
+    /* Controls */
+    .controls-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .control-group label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    select:focus { outline: none; border-color: var(--cyan); }
+
+    /* Comparison Arena */
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 780px) { .arena { grid-template-columns: 1fr; } }
+
+    .weapon-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      position: relative;
+    }
+
+    .weapon-card.winner {
+      border-color: var(--green);
+      box-shadow: 0 0 20px rgba(31, 209, 139, 0.12);
+    }
+
+    .winner-badge {
+      display: none;
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(31, 209, 139, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(31, 209, 139, 0.4);
+    }
+
+    .weapon-card.winner .winner-badge { display: inline-block; }
+
+    .slot-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .ttk-readout {
+      margin: 18px 0;
+      padding: 16px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .ttk-num {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ttk-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+    .stat-row { margin-bottom: 12px; }
+    .stat-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .bar-bg {
+      height: 8px;
+      background: #070b12;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--cyan);
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.red { background: var(--red); }
+    .bar-fill.amber { background: var(--amber); }
+
+    /* Roulette Box */
+    .roulette-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .roulette-btn {
+      background: var(--amber);
+      color: #0b0f17;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 18px;
+      font-
