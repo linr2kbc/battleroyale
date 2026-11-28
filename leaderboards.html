@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DROPZONE // BR — Pro Esports &amp; Scrim Leaderboards</title>
+  <title>DROPZONE // BR — Apex Legends ALGS &amp; Scrim Leaderboards</title>
   <style>
     :root {
       --bg: #080d14;
@@ -237,4 +237,202 @@
 
     .scrim-title {
       font-family: var(--font-mono);
-      font-size:
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .scrim-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) { .scrim-form { grid-template-columns: 1fr; } }
+
+    .scrim-input {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 6px;
+    }
+
+    .add-btn {
+      background: var(--cyan);
+      color: #041019;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      float: right;
+    }
+
+    footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="status-bar">
+    <div><span class="status-online">● ESPORTS FEED: ONLINE</span> | APEX LEGENDS ALGS &amp; SCRIM STANDINGS</div>
+    <div>ALGS YEAR 6 SPLIT 2 · 2026 CHAMPIONSHIP</div>
+  </div>
+
+  <header>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">◎</div>
+      <div>
+        <div class="brand-title">DROPZONE <span>// BR</span></div>
+        <div class="brand-sub">TACTICAL BATTLE ROYALE</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-btn">← DISPATCHES</a>
+      <a href="loadouts.html" class="nav-btn">APEX LOADOUTS</a>
+      <a href="legends.html" class="nav-btn">LEGEND META</a>
+      <a href="ttk.html" class="nav-btn">TTK LAB</a>
+      <a href="maps.html" class="nav-btn">POI ATLAS</a>
+      <a href="settings.html" class="nav-btn">SENS &amp; CONFIG</a>
+      <a href="clips.html" class="nav-btn">SHORTS &amp; CLIPS</a>
+      <a href="leaderboards.html" class="nav-btn active">LEADERBOARDS</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">● APEX LEGENDS COMPETITIVE STANDINGS</span>
+      <h1>ALGS 2026 Official Leaderboards</h1>
+      <p>Track top squads from the ALGS Year 6 Split 2 Playoffs in Las Vegas and the 2026 ALGS Championship in Sapporo—or log your own custom scrim lobby scoreboard below.</p>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchBoard('algsSplit2', this)">ALGS // SPLIT 2 PLAYOFFS (NOV 2026)</button>
+        <button class="tab-btn" onclick="switchBoard('algsChamps', this)">ALGS // 2026 CHAMPIONSHIP</button>
+      </div>
+      <input type="text" id="teamFilter" class="search-box" placeholder="Search team or roster..." oninput="renderBoard()" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:70px;">RANK</th>
+            <th>SQUAD / ORG</th>
+            <th>ROSTER / EVENT</th>
+            <th>NOTABLE STAT</th>
+            <th>PRIZE / POINTS</th>
+          </tr>
+        </thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+
+    <section class="scrim-box">
+      <button class="reset-btn" onclick="resetScrim()">RESET LOBBY</button>
+      <div class="scrim-title">● CUSTOM SCRIM / STREAM TOURNAMENT SCOREBOARD (ALGS POINT MATRIX)</div>
+      <div class="scrim-form">
+        <input type="text" id="scrimTeam" class="scrim-input" placeholder="Squad / Player Name" />
+        <input type="number" id="scrimPlace" class="scrim-input" placeholder="Placement (1-20)" min="1" max="20" />
+        <input type="number" id="scrimKills" class="scrim-input" placeholder="Kills" min="0" max="60" />
+        <button class="add-btn" onclick="addScrimScore()">+ LOG MATCH</button>
+      </div>
+      <div class="table-wrap" style="margin-bottom:0;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:70px;">POS</th>
+              <th>SQUAD NAME</th>
+              <th>MATCHES</th>
+              <th>KILLS</th>
+              <th>TOTAL PTS</th>
+            </tr>
+          </thead>
+          <tbody id="scrimBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>DROPZONE // BR — TACTICAL BATTLE ROYALE</div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <a href="https://youtube.com/@YOUR_HANDLE" target="_blank" rel="noopener noreferrer" style="color:#ff3b5c;text-decoration:none;font-weight:700;">YOUTUBE SHORTS ↗</a>
+      <a href="https://x.com/YOUR_HANDLE" target="_blank" rel="noopener noreferrer" style="color:#25d0f5;text-decoration:none;font-weight:700;">X / TWITTER ↗</a>
+      <span>ALGS SCORING: 1ST=12, 2ND=9, 3RD=7, 4TH=5, 5TH=4 + 1 PT/KILL</span>
+    </div>
+  </footer>
+
+  <script>
+    const BOARDS = {
+      algsSplit2: [
+        { rank: 1, team: "Team Liquid", roster: "ALGS Year 6 Split 2 Playoffs (Las Vegas)", stat: "Match Point Winner · 3,000 CS Pts", score: "$600,000" },
+        { rank: 2, team: "Team Vision", roster: "Zachmazer · LOTR31 · carter", stat: "2nd Place Finals · 2,700 CS Pts", score: "$300,000" },
+        { rank: 3, team: "Forged Wolves Gaming", roster: "ALGS Year 6 Split 2 Playoffs (Las Vegas)", stat: "3rd Place Finals · 2,520 CS Pts", score: "$200,000" },
+        { rank: 4, team: "Aurora Gaming", roster: "ALGS Year 6 Split 2 Playoffs (Las Vegas)", stat: "4th Place Finals · 2,340 CS Pts", score: "$150,000" },
+        { rank: 5, team: "Alliance", roster: "Hakis · Unlucky · Effect", stat: "5th Place Finals · 2,160 CS Pts", score: "$125,000" },
+        { rank: 6, team: "White Grim Reaper", roster: "ALGS Year 6 Split 2 Playoffs (Las Vegas)", stat: "6th Place Finals · 2,040 CS Pts", score: "$100,000" },
+        { rank: 7, team: "Wolves Esports", roster: "000 · Floating · QQ", stat: "7th Place Finals · 1,920 CS Pts", score: "$80,000" },
+        { rank: 8, team: "Ninjas in Pyjamas", roster: "cole · Kurev · Vein", stat: "8th Place Finals · 1,800 CS Pts", score: "$60,000" },
+        { rank: 9, team: "Crazy Thieves", roster: "Genburten · Koyful · Phony", stat: "9th Place Finals · 1,680 CS Pts", score: "$50,000" },
+        { rank: 10, team: "Team WaR", roster: "ALGS Year 6 Split 2 Playoffs (Las Vegas)", stat: "10th Place Finals · 1,560 CS Pts", score: "$40,000" }
+      ],
+      algsChamps: [
+        { rank: 1, team: "Oblivion", roster: "Blinkzr · FunFPS · Monsoon (Sapporo LAN)", stat: "86 Finals Pts · MVP: Blinkzr", score: "$600,000" },
+        { rank: 2, team: "Team Falcons", roster: "ImperialHal · Wxltzy · Gild", stat: "75 Finals Pts (Tiebreaker)", score: "$300,000" },
+        { rank: 3, team: "ENTER FORCE.36", roster: "Cinap · ILY · Jusna", stat: "75 Finals Pts", score: "$200,000" },
+        { rank: 4, team: "GROW Gaming", roster: "2026 Championship Finals", stat: "65 Finals Pts", score: "$160,000" },
+        { rank: 5, team: "S8UL Esports", roster: "Legacy · Jesko · Sharky", stat: "64 Finals Pts", score: "$120,000" },
+        { rank: 6, team: "Crazy Thieves", roster: "2026 Championship Finals", stat: "61 Finals Pts", score: "$100,000" },
+        { rank: 7, team: "TSM", roster: "2026 Championship Finals", stat: "7th Place Finals", score: "$80,000" },
+        { rank: 8, team: "Ninjas in Pyjamas", roster: "2026 Championship Finals", stat: "8th Place Finals", score: "$60,000" },
+        { rank: 9, team: "Fnatic", roster: "2026 Championship Finals", stat: "9th Place Finals", score: "$50,000" },
+        { rank: 10, team: "UNLIMIT", roster: "2026 Championship Finals", stat: "10th Place Finals", score: "$40,000" }
+      ]
+    };
+
+    let currentBoard = "algsSplit2";
+
+    function switchBoard(key, btn) {
+      currentBoard = key;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const q = (document.getElementById("teamFilter").value || "").toLowerCase().trim();
+      const rows = (BOARDS[currentBoard] || []).filter(r =>
+        r.team.toLowerCase().includes(q) ||
+        r.roster.toLowerCase().includes(q) ||
