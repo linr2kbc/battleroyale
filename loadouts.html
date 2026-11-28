@@ -107,4 +107,421 @@
 
     .nav-btn {
       text-decoration: none;
-      font-family: var(--font-mono
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+
+    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-btn.active { background: var(--cyan); color: #041019; border-color: var(--cyan); }
+
+    /* Container */
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--panel) 0%, #0b1320 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 28px;
+      margin-bottom: 26px;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(255, 59, 92, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(255, 59, 92, 0.35);
+      margin-bottom: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero p { color: var(--muted); font-size: 15px; }
+
+    .tier-summary {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(30, 45, 66, 0.7);
+    }
+
+    .tier-row:last-child { border-bottom: none; }
+    .tier-tag-s { color: var(--amber); font-weight: 700; }
+    .tier-tag-red { color: var(--red); font-weight: 700; }
+    .tier-tag-a { color: var(--cyan); font-weight: 700; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-left: 3px solid var(--cyan);
+      padding-left: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--cyan);
+      color: var(--text);
+      background: rgba(37, 208, 245, 0.12);
+    }
+
+    /* Loadout Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .archetype-tag {
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .tier-pill {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: rgba(245, 184, 46, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+    }
+
+    .tier-pill.crate {
+      background: rgba(255, 59, 92, 0.15);
+      color: var(--red);
+      border-color: rgba(255, 59, 92, 0.35);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .weapon-slot {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .ammo-energy { color: #8ce942; font-weight: 700; }
+    .ammo-heavy { color: #36d6b8; font-weight: 700; }
+    .ammo-light { color: #f59f3d; font-weight: 700; }
+    .ammo-shotgun { color: #ff5964; font-weight: 700; }
+    .ammo-sniper { color: #6c8cff; font-weight: 700; }
+    .ammo-crate { color: var(--red); font-weight: 700; }
+
+    .weapon-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .attachments {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tactical-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: #b7c6da;
+    }
+
+    footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="status-bar">
+    <div><span class="status-online">● NET-SYNC: ONLINE</span> | PATCH: APEX S31 CIPHER (NOV 12 HOTFIX) | TIER DATA: VERIFIED</div>
+    <div><span class="status-alert">● CRATE ROTATION:</span> KRABER · AKIMBO MOZAMBIQUE · 30-30 REPEATER</div>
+  </div>
+
+  <header>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">◎</div>
+      <div>
+        <div class="brand-title">DROPZONE <span>// BR</span></div>
+        <div class="brand-sub">CHRONICLES &amp; TACTICAL META</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-btn">← TACTICAL DISPATCHES</a>
+      <a href="loadouts.html" class="nav-btn active">APEX S31 LOADOUTS</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="badge">● APEX LEGENDS // SEASON 31 CIPHER META</span>
+        <h1>Season 31 Cipher Ranked Loadouts &amp; Weapon Tier Matrix</h1>
+        <p>Built around the November 2026 Cipher loot pool and November 12 hotfix: four S-tier floor anchors (Nemesis, Flatline, C.A.R., Prowler), Heavy-ammo Akimbo Wingman pairings, and Stronghold Care Package upgrades.</p>
+      </div>
+      <div class="tier-summary">
+        <div class="tier-row"><span class="tier-tag-s">S-TIER FLOOR</span><span>Nemesis · Flatline · C.A.R. · Prowler</span></div>
+        <div class="tier-row"><span class="tier-tag-red">S-TIER CRATE</span><span>Akimbo Mozam · 30-30 · Kraber</span></div>
+        <div class="tier-row"><span class="tier-tag-a">A-TIER META</span><span>Akimbo Wingman · Hemlok · PK · EVA-8</span></div>
+        <div class="tier-row"><span class="tier-tag-a">STRONGHOLDS</span><span>5 Corrupted Attachments + Gold Loot</span></div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="section-label">RECOMMENDED COMPETITIVE LOADOUTS</div>
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="filterCards('all', this)">ALL LOADOUTS (5)</button>
+        <button class="filter-btn" onclick="filterCards('ranked', this)">RANKED META</button>
+        <button class="filter-btn" onclick="filterCards('aggro', this)">CLOSE-RANGE AGGRO</button>
+        <button class="filter-btn" onclick="filterCards('poke', this)">POKE &amp; CRATE</button>
+      </div>
+    </div>
+
+    <section class="grid" id="loadoutGrid">
+      <!-- Loadout 1 -->
+      <article class="card" data-role="ranked">
+        <div>
+          <div class="card-top">
+            <span class="archetype-tag">01 // OVERALL RANKED META</span>
+            <span class="tier-pill">S-TIER CORE</span>
+          </div>
+          <h2>Energy Beam + Flex SMG</h2>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>PRIMARY // MID-LONG</span><span class="ammo-energy">ENERGY AMMO</span></div>
+            <div class="weapon-name">Nemesis Burst AR</div>
+            <div class="attachments">2x–4x Variable or 3x HCOG · Barrel Stabilizer · Standard Stock (S31 tap-fire burst queuing)</div>
+          </div>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>SECONDARY // CLOSE</span><span class="ammo-light">HEAVY / LIGHT FLEX</span></div>
+            <div class="weapon-name">C.A.R. SMG</div>
+            <div class="attachments">1x HCOG Classic · Laser Sight · Heavy or Light Extended Mag</div>
+          </div>
+        </div>
+        <div class="tactical-note"><strong>Why it wins:</strong> Highest sustained mid-range pressure in Cipher while the C.A.R. swaps seamlessly between Heavy and Light death-box ammo.</div>
+      </article>
+
+      <!-- Loadout 2 -->
+      <article class="card" data-role="ranked aggro">
+        <div>
+          <div class="card-top">
+            <span class="archetype-tag">02 // HEAVY ARSENAL DOUBLE-STACK</span>
+            <span class="tier-pill">S-TIER / CIPHER</span>
+          </div>
+          <h2>Flatline + Akimbo Wingman / Prowler</h2>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>PRIMARY // ALL-RANGE</span><span class="ammo-heavy">HEAVY AMMO</span></div>
+            <div class="weapon-name">VK-47 Flatline</div>
+            <div class="attachments">2x HCOG Bruiser or 3x Ranger · Heavy Extended Mag · Standard Stock</div>
+          </div>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>SECONDARY // ENTRY</span><span class="ammo-heavy">HEAVY AMMO</span></div>
+            <div class="weapon-name">Akimbo Wingman OR Prowler PDW</div>
+            <div class="attachments">Wingman (45 body / 56 head; loot 2nd for Akimbo) OR Prowler (1x HCOG + Laser Sight + Heavy Mag)</div>
+          </div>
+        </div>
+        <div class="tactical-note"><strong>Why it wins:</strong> Both weapons share Heavy Ammo and upgrade together at Heavy Arsenals; Prowler tap-fire queuing makes bursts effortless.</div>
+      </article>
+
+      <!-- Loadout 3 -->
+      <article class="card" data-role="aggro">
+        <div>
+          <div class="card-top">
+            <span class="archetype-tag">03 // BREACH &amp; BUBBLE FIGHTER</span>
+            <span class="tier-pill">A/S-TIER</span>
+          </div>
+          <h2>Burst Rifle + Buffed Shotgun</h2>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>PRIMARY // MID-RANGE</span><span class="ammo-heavy">HEAVY / ENERGY</span></div>
+            <div class="weapon-name">Hemlok Burst AR OR Nemesis</div>
+            <div class="attachments">Hemlok restored to classic Burst/Single (21 body / 29 head) with hold-to-burst queuing</div>
+          </div>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>SECONDARY // SUB-10M</span><span class="ammo-shotgun">SHOTGUN SHELLS</span></div>
+            <div class="weapon-name">Peacekeeper OR EVA-8 Auto</div>
+            <div class="attachments">Purple Shotgun Bolt (PK received base RoF + Bolt RoF buffs; EVA-8 unlocks Disruptor Rounds at 375 EVO)</div>
+          </div>
+        </div>
+        <div class="tactical-note"><strong>Why it wins:</strong> Punishes Lifeline revive shields and tight Stronghold interiors while saving backpack slots with just 1–2 stacks of shells.</div>
+      </article>
+
+      <!-- Loadout 4 -->
+      <article class="card" data-role="poke">
+        <div>
+          <div class="card-top">
+            <span class="archetype-tag">04 // EVO FARM &amp; ENTRY CRACK</span>
+            <span class="tier-pill">A-TIER POKE</span>
+          </div>
+          <h2>Long-Range Marksman + R-99</h2>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>PRIMARY // LONG RANGE</span><span class="ammo-sniper">SNIPER / ENERGY</span></div>
+            <div class="weapon-name">Sentinel OR Triple Take</div>
+            <div class="attachments">3x HCOG or 2x–4x · Sniper Stock (1.1x Rapid Sniper Stock in Strongholds; Triple Take self-refills every 18s)</div>
+          </div>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>SECONDARY // FINISH</span><span class="ammo-light">LIGHT / FLEX</span></div>
+            <div class="weapon-name">R-99 SMG OR C.A.R. SMG</div>
+            <div class="attachments">1x HCOG · Laser Sight · Extended Mag for instant close-range 1-clips after an entry crack</div>
+          </div>
+        </div>
+        <div class="tactical-note"><strong>Why it wins:</strong> Builds EVO shields safely on open Storm Point and Broken Moon rotations before collapsing on cracked targets.</div>
+      </article>
+
+      <!-- Loadout 5 -->
+      <article class="card" data-role="aggro poke">
+        <div>
+          <div class="card-top">
+            <span class="archetype-tag">05 // STRONGHOLD / CARE PACKAGE</span>
+            <span class="tier-pill crate">RED TIER ENDGAME</span>
+          </div>
+          <h2>30-30 / Kraber + Akimbo Mozambique</h2>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>PRIMARY // RED CRATE</span><span class="ammo-crate">CARE PACKAGE</span></div>
+            <div class="weapon-name">30-30 Repeater OR Kraber .50-Cal</div>
+            <div class="attachments">30-30 includes 0.25s ADS charge (51 dmg) + built-in 7-pellet Shattercaps hipfire</div>
+          </div>
+          <div class="weapon-slot">
+            <div class="slot-header"><span>SECONDARY // RED CRATE</span><span class="ammo-crate">CARE PACKAGE</span></div>
+            <div class="weapon-name">Akimbo Mozambique</div>
+            <div class="attachments">18 pellet dmg · tighter spread · 80-round pool · Executioner passive heals 15 shields/sec on knocks</div>
+          </div>
+        </div>
+        <div class="tactical-note"><strong>Why it wins:</strong> Contesting mid-game Strongholds yields red-tier weapons plus Corrupted Attachments for unmatched final-ring 1v3 clutch power.</div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div>DROPZONE // BR CHRONICLES — SEASON 31 CIPHER LOADOUT DATABASE</div>
+    <div>DATA ALIGNED TO NOV 2026 RESPAWN PATCH NOTES</div>
+  </footer>
+
+  <script>
+    function filterCards(role, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#loadoutGrid .card').forEach(card => {
+        const roles = card.getAttribute('data-role') || '';
+        card.style.display = (role === 'all' || roles.includes(role)) ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
