@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DROPZONE // BR — Apex Season 31 Legend Pick Rates (Ranked vs. Pubs)</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0e1622;
+      --panel-alt: #121c2b;
+      --border: #1e2d42;
+      --cyan: #25d0f5;
+      --red: #ff3b5c;
+      --amber: #f5b82e;
+      --green: #1fd18b;
+      --purple: #a78bfa;
+      --text: #e6eef8;
+      --muted: #8496ae;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(37, 208, 245, 0.07), transparent 35%),
+        radial-gradient(circle at 82% 28%, rgba(167, 139, 250, 0.07), transparent 35%);
+    }
+
+    .status-bar {
+      background: #05090e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .status-online { color: var(--green); }
+
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(37, 208, 245, 0.25);
+    }
+
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .nav-btn {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      transition: 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-btn.active { background: var(--cyan); color: #041019; border-color: var(--cyan); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--panel) 0%, #0b1320 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(37, 208, 245, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(37, 208, 245, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 { font-size: 26px; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 14px; max-width: 800px; }
+
+    /* Mode Switcher */
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .mode-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .mode-btn:hover, .mode-btn.active {
+      border-color: var(--cyan);
+      color: var(--text);
+      background: rgba(37, 208, 245, 0.14);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 26px;
+    }
+
+    @media (max-width: 860px) { .split-grid { grid-template-columns: 1fr; } }
+
+    .panel-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .panel-box.ranked { border-top: 3px solid var(--purple); }
+    .panel-box.pubs { border-top: 3px solid var(--green); }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .panel-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend-row {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .legend-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .legend-name {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .role-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .pick-pct {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--cyan);
+    }
+
+    .pick-pct.green { color: var(--green); }
+    .pick-pct.purple { color: var(--purple); }
+
+    .bar-track {
+      height: 7px;
+      background: #060a10;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--purple);
+      border-radius: 4px;
+    }
+
+    .bar-fill.green { background: var(--green); }
+
+    .legend-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .takeaway-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+
+    .takeaway-box h2 {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--amber);
+      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+    }
+
+    .takeaway-box p { font-size: 14px; color: #c7d4e6; }
+
+    footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="status-bar">
+    <div><span class="status-online">● TELEMETRY SYNC: ONLINE</span> | APEX SEASON 31 (CIPHER) LEGEND ANALYTICS</div>
+    <div>RANKED (DIAMOND+ / PRED) VS. PUBLIC MATCH PICK RATES</div>
+  </div>
+
+  <header>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">◎</div>
+      <div>
+        <div class="brand-title">DROPZONE <span>// BR</span></div>
+        <div class="brand-sub">CHRONICLES &amp; TACTICAL META</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-btn">← DISPATCHES</a>
+      <a href="loadouts.html" class="nav-btn">APEX LOADOUTS</a>
+      <a href="legends.html" class="nav-btn active">LEGEND META</a>
+      <a href="ttk.html" class="nav-btn">TTK LAB</a>
+      <a href="maps.html" class="nav-btn">POI ATLAS</a>
+      <a href="leaderboards.html" class="nav-btn">LEADERBOARDS</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">● SEASON 31 // CIPHER TELEMETRY</span>
+      <h1>Top Picked Legends: Ranked Play vs. Pubs</h1>
+      <p>Season 31 Diamond+ Legend Bans, Stronghold loot rules, and Revenant/Lifeline buffs split the Apex meta in two. Compare high-tier Ranked climbs against fast-paced Public lobbies.</p>
+    </section>
+
+    <div class="mode-bar">
+      <div class="mode-tabs">
+        <button class="mode-btn active" onclick="setView('both', this)">SIDE-BY-SIDE COMPARISON</button>
+        <button class="mode-btn" onclick="setView('ranked', this)">RANKED ONLY (DIAMOND / PRED)</button>
+        <button class="mode-btn" onclick="setView('pubs', this)">PUBS / UNRANKED ONLY</button>
+      </div>
+    </div>
+
+    <section class="split-grid" id="splitGrid">
+      <!-- RANKED COLUMN -->
+      <div class="panel-box ranked" id="rankedCol">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" style="color:var(--purple);">RANKED LADDER (DIAMOND / PRED)</div>
+            <div class="panel-sub">ROTATION · LOOT ECONOMY · END-ZONE SURVIVAL</div>
+          </div>
+        </div>
+        <div id="rankedList"></div>
+      </div>
+
+      <!-- PUBS COLUMN -->
+      <div class="panel-box pubs" id="pubsCol">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" style="color:var(--green);">PUBLIC MATCHES (TRIOS / DUOS)</div>
+            <div class="panel-sub">HOT DROPS · SOLO ENTRY · HIGH-KILL PACING</div>
+          </div>
+        </div>
+        <div id="pubsList"></div>
+      </div>
+    </section>
+
+    <section class="takeaway-box">
+      <h2>● WHY THE META SPLITS IN SEASON 31</h2>
+      <p><strong>Loba</strong> and <strong>Revenant</strong> surge in Ranked because Black Market keeps squads stocked on ammo/heals in late rings without exposing positions, while Revenant's 15s Tactical cooldown and knock-extended Ultimate (+10s per knock upgrade) reward coordinated 3v3 wipes. Meanwhile, <strong>Octane</strong>, <strong>Wraith</strong>, and <strong>Lifeline</strong> dominate Pubs for instant solo movement, Q-escapes, and glide-healing resets during chaotic third-party fights.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div>DROPZONE // BR CHRONICLES — APEX SEASON 31 LEGEND TELEMETRY</div>
+    <div>DATA REFLECTS SEASON 31 CIPHER LADDER &amp; GLOBAL API TRACKING</div>
+  </footer>
+
+  <script>
+    const RANKED_LEGENDS = [
+      { rank: 1, name: "Pathfinder", role: "SKIRMISHER", pct: 18.2, note: "Best RP-per-game climber (+53.7 RP avg); unmatched team zipline rotations." },
+      { rank: 2, name: "Loba", role: "SUPPORT", pct: 15.6, note: "Essential late-ring ammo/shield economy & rapid teammate banner crafting." },
+      { rank: 3, name: "Revenant", role: "SKIRMISHER", pct: 12.4, note: "Huge S31 buffs: 15s Pounce cooldown + knock-extended Forged Shadows." },
+      { rank: 4, name: "Mad Maggie", role: "ASSAULT", pct: 7.8, note: "Riot Drill counters Newcastle/Gibraltar Stronghold & end-ring cover." },
+      { rank: 5, name: "Alter", role: "SKIRMISHER", pct: 5.7, note: "Void Nexus provides safe multi-floor resets when fights go sideways." },
+      { rank: 6, name: "Octane", role: "SKIRMISHER", pct: 5.5, note: "Popular solo-queue entry pick in Platinum/Diamond lobbies." },
+      { rank: 7, name: "Bangalore", role: "ASSAULT", pct: 4.2, note: "Smoke line-of-sight control for open cross-zone rotations." }
+    ];
+
+    const PUBS_LEGENDS = [
+      { rank: 1, name: "Pathfinder", role: "SKIRMISHER", pct
