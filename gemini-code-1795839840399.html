@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DROPZONE // BR — Sensitivity &amp; Pro Config Lab</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0e1622;
+      --panel-alt: #121c2b;
+      --border: #1e2d42;
+      --cyan: #25d0f5;
+      --red: #ff3b5c;
+      --amber: #f5b82e;
+      --green: #1fd18b;
+      --purple: #a78bfa;
+      --text: #e6eef8;
+      --muted: #8496ae;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(167, 139, 250, 0.07), transparent 35%),
+        radial-gradient(circle at 82% 28%, rgba(37, 208, 245, 0.06), transparent 35%);
+    }
+
+    .status-bar {
+      background: #05090e;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .status-online { color: var(--green); }
+
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(37, 208, 245, 0.25);
+    }
+
+    .brand-title { font-weight: 800; letter-spacing: 0.08em; font-size: 17px; }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .nav-btn {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      transition: 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-btn.active { background: var(--purple); color: #0b0718; border-color: var(--purple); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--panel) 0%, #0b1320 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(167, 139, 250, 0.14);
+      color: var(--purple);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 { font-size: 26px; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 14px; max-width: 760px; }
+
+    .calc-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 26px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-left: 3px solid var(--purple);
+      padding-left: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    select:focus, input:focus { outline: none; border-color: var(--purple); }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .metric-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .metric-val.purple { color: var(--purple); }
+    .metric-val.amber { color: var(--amber); }
+    .metric-val.green { color: var(--green); }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .preset-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .preset-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--purple);
+      margin-bottom: 6px;
+    }
+
+    .preset-card h2 { font-size: 19px; margin-bottom: 12px; }
+
+    .spec-list {
+      list-style: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(30, 45, 66, 0.7);
+    }
+
+    .spec-list li:last-child { border-bottom: none; }
+    .spec-list span:first-child { color: var(--muted); }
+
+    .copy-box {
+      background: #060a10;
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--green);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .copy-btn {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="status-bar">
+    <div><span class="status-online">● INPUT CALIBRATOR: ONLINE</span> | CROSS-GAME SENSITIVITY &amp; eDPI CONVERTER</div>
+    <div>APEX · WARZONE · PUBG · 240 FPS CONFIGS</div>
+  </div>
+
+  <header>
+    <a href="index.html" class="brand">
+      <div class="brand-icon">◎</div>
+      <div>
+        <div class="brand-title">DROPZONE <span>// BR</span></div>
+        <div class="brand-sub">CHRONICLES &amp; TACTICAL META</div>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-btn">← DISPATCHES</a>
+      <a href="loadouts.html" class="nav-btn">APEX LOADOUTS</a>
+      <a href="ttk.html" class="nav-btn">TTK LAB</a>
+      <a href="maps.html" class="nav-btn">POI ATLAS</a>
+      <a href="wz-pubg-loadouts.html" class="nav-btn">WZ / PUBG BUILDS</a>
+      <a href="settings.html" class="nav-btn active">SENS &amp; CONFIG</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="badge">● AIM &amp; INPUT CALIBRATION LAB</span>
+      <h1>Cross-Game Sensitivity Converter &amp; Pro Config Vault</h1>
+      <p>Enter your mouse DPI and current sensitivity to calculate true eDPI, cm/360° turn distance, and matched sensitivities across Apex Legends, Warzone, and PUBG.</p>
+    </section>
+
+    <section class="calc-panel">
+      <div class="section-label">LIVE eDPI &amp; CROSS-TITLE CONVERTER</div>
+      <div class="input-grid">
+        <div>
+          <label for="sourceGame">SOURCE GAME</label>
+          <select id="sourceGame" onchange="convertSens()">
+            <option value="apex">Apex Legends (Source Engine)</option>
+            <option value="warzone">Call of Duty: Warzone</option>
+            <option value="pubg">PUBG: Battlegrounds (General Sens)</option>
+          </select>
+        </div>
+        <div>
+          <label for="dpiInput">MOUSE DPI</label>
+          <input type="number" id="dpiInput" value="800" min="100" max="6400" step="50" oninput="convertSens()" />
+        </div>
+        <div>
+          <label for="sensInput">IN-GAME SENSITIVITY</label>
+          <input type="number" id="sensInput" value="1.5" min="0.1" max="100" step="0.05" oninput="convertSens()" />
+        </div>
+      </div>
+
+      <div class="output-grid">
+        <div class="metric-box">
+          <div class="metric-title">TRUE cm / 360°</div>
+          <div class="metric-val" id="cm360Out">34.6 cm</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">APEX LEGENDS SENS (eDPI)</div>
+          <div class="metric-val purple" id="apexOut">1.50 (1200)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">WARZONE SENS (eDPI)</div>
+          <div class="metric-val amber" id="wzOut">5.00 (4000)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">PUBG GENERAL SENS</div>
+          <div class="metric-val green" id="pubgOut">36.0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="presets-grid">
+      <article class="preset-card">
+        <div class="preset-tag">CONTROLLER META // APEX &amp; WARZONE</div>
+        <h2>4-3 Linear Competitive Preset</h2>
+        <ul class="spec-list">
+          <li><span>Look / ADS Sensitivity</span><span>4 / 3 (Classic or Linear)</span></li>
+          <li><span>Response Curve</span><span>Linear (No Deadzone / Small)</span></li>
+          <li><span>Field of View (FOV)</span><span>104 – 110</span></li>
+          <li><span>Per-Optic ADS (1x / 2x / 3x)</span><span>1.0 / 1.0 / 1.2</span></li>
+        </ul>
+        <div class="copy-box">
+          <span>PRESET: 4-3 LINEAR · 108 FOV</span>
+          <button class="copy-btn" onclick="copyText('4-3 Linear | Deadzone: None | FOV: 108', this)">COPY</button>
+        </div>
+      </article>
+
+      <article class="preset-card">
+        <div class="preset-tag">PC PERFORMANCE // LAUNCH OPTIONS</div>
+        <h2>240 FPS Competitive Frame-Time Cap</h2>
+        <ul class="spec-list">
+          <li><span>Frame Rate Cap</span><span>240 FPS (Engine-Locked)</span></li>
+          <li><span>NVIDIA Reflex</span><span>On + Boost</span></li>
+          <li><span>Texture Streaming Budget</span><span>Low / 2–3 GB VRAM</span></li>
+          <li><span>Dynamic Shadows / Sun</span><span>Disabled / Low</span></li>
+        </ul>
+        <div class="copy-box">
+          <span id="launchCode">+fps_max 240 -novid -high</span>
+          <button class="copy-btn" onclick="copyText('+fps_max 240 -novid -high', this)">COPY</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div>DROPZONE // BR CHRONICLES — INPUT &amp; PERFORMANCE LAB</div>
+    <div>360° DISTANCE CALCULATED AT STANDARD YAW CONSTANTS</div>
+  </footer>
+
+  <script>
+    function convertSens() {
+      const game = document.getElementById('sourceGame').value;
+      const dpi = Math.max(100, Number(document.getElementById('dpiInput').value) || 800);
+      const sens = Math.max(0.01, Number(document.getElementById('sensInput').value) || 1.5);
+
+      // Normalize to Apex-equivalent sensitivity (yaw 0.022)
+      let apexSens = sens;
+      if (game === 'warzone') {
+        apexSens = sens / 3.3333;
+      } else if (game === 'pubg') {
+        apexSens = 1.5 * Math.pow(10, (sens - 36) / 40);
+      }
+
+      const wzSens = apexSens * 3.3333;
+      const pubgSens = Math.max(1, Math.min(100, 36 + 40 * Math.log10(apexSens / 1.5)));
+      const cm360 = (360 / (dpi * apexSens * 0.022)) * 2.54;
+
+      document.getElementById('cm360Out').textContent = cm360.toFixed(1) + ' cm';
+      document.getElementById('apexOut').textContent = `${apexSens.toFixed(2)} (${Math.round(apexSens * dpi)})`;
+      document.getElementById('wzOut').textContent = `${wzSens.toFixed(2)} (${Math.round(wzSens * dpi)})`;
+      document.getElementById('pubgOut').textContent = pubgSens.toFixed(1);
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const orig = btn.textContent;
+      btn.textContent = 'COPIED';
+      setTimeout(() => btn.textContent = orig, 1400);
+    }
+
+    convertSens();
+  </script>
+</body>
+</html>
