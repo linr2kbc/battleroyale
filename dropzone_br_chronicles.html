@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DROPZONE // BR CHRONICLES — Tactical Battle Royale Intel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Rajdhani, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Rajdhani', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0b0e14',
+                        slatepanel: '#131822',
+                        slateborder: '#1e2636',
+                        apex: '#ff4655',
+                        pubg: '#f59e0b',
+                        warzone: '#00e5ff',
+                        warzoneemerald: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tactical grid & subtle scanline background textures */
+        body {
+            background-color: #0b0e14;
+            color: #e2e8f0;
+            background-image: 
+                linear-gradient(to right, rgba(30, 38, 54, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 38, 54, 0.35) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        .scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.02),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.02)
+            );
+            background-size: 100% 3px, 6px 100%;
+        }
+
+        /* Custom clipped tactical corners */
+        .tactical-clip {
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+        }
+
+        .tactical-clip-sm {
+            clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0e14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #283347;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d4d6b;
+        }
+
+        /* Glow effects on hover */
+        .card-apex:hover {
+            box-shadow: 0 0 25px -5px rgba(255, 70, 85, 0.25);
+            border-color: rgba(255, 70, 85, 0.6);
+        }
+        .card-pubg:hover {
+            box-shadow: 0 0 25px -5px rgba(245, 158, 11, 0.25);
+            border-color: rgba(245, 158, 11, 0.6);
+        }
+        .card-warzone:hover {
+            box-shadow: 0 0 25px -5px rgba(0, 229, 255, 0.25);
+            border-color: rgba(0, 229, 255, 0.6);
+        }
+        .card-cross:hover {
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.25);
+            border-color: rgba(16, 185, 129, 0.6);
+        }
+
+        /* Article prose styling */
+        .article-prose h3 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 1.75rem;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            border-left: 3px solid #00e5ff;
+            padding-left: 0.75rem;
+        }
+        .article-prose p {
+            margin-bottom: 1.15rem;
+            line-height: 1.75;
+            color: #cbd5e1;
+        }
+        .article-prose ul {
+            margin-bottom: 1.25rem;
+            padding-left: 1.25rem;
+            list-style-type: none;
+        }
+        .article-prose li {
+            position: relative;
+            padding-left: 1.25rem;
+            margin-bottom: 0.6rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+        .article-prose li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #00e5ff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-warzone selection:text-obsidian">
+
+    <!-- Top Tactical Telemetry Ticker -->
+    <div class="bg-[#07090d] border-b border-slateborder text-xs font-mono py-1.5 px-4 overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-slate-400">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    NET-SYNC: ONLINE
+                </span>
+                <span class="hidden sm:inline text-slate-600">|</span>
+                <span class="hidden sm:inline">DATE: NOV 27, 2026</span>
+                <span class="hidden md:inline text-slate-600">|</span>
+                <span class="hidden md:inline text-slate-300">ACTIVE INTEL: <span class="text-apex">APEX S30</span> • <span class="text-pubg">PGC ISTANBUL</span> • <span class="text-warzone">MW4 WZ S1</span></span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="bookmarkFilterBtn" onclick="toggleSavedFilter()" class="hover:text-white transition-colors flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                    <span>SAVED INTEL (<span id="savedCount">0</span>)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-slateborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 lg:h-20 gap-3">
+                
+                <!-- Brand Logo & Mobile Action -->
+                <div class="flex items-center justify-between">
+                    <a href="#" onclick="resetFilters(event)" class="flex items-center gap-3 group">
+                        <!-- Custom Tactical SVG Emblem -->
+                        <div class="w-10 h-10 bg-slatepanel border border-warzone/50 tactical-clip-sm flex items-center justify-center group-hover:border-warzone transition-colors">
+                            <svg class="w-6 h-6 text-warzone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="9" stroke-dasharray="4 2"/>
+                                <circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.3"/>
+                                <line x1="12" y1="1" x2="12" y2="5"/>
+                                <line x1="12" y1="19" x2="12" y2="23"/>
+                                <line x1="1" y1="12" x2="5" y2="12"/>
+                                <line x1="19" y1="12" x2="23" y2="12"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl tracking-wider text-white leading-none flex items-center gap-1.5">
+                                DROPZONE <span class="text-warzone font-mono text-sm px-1.5 py-0.5 bg-warzone/10 border border-warzone/30 rounded">// BR</span>
+                            </div>
+                            <p class="font-mono text-[10px] tracking-[0.22em] text-slate-400 uppercase mt-0.5">Chronicles & Tactical Meta</p>
+                        </div>
+                    </a>
+
+                    <!-- Mobile New Post Button -->
+                    <button onclick="openWriteModal()" class="lg:hidden inline-flex items-center gap-1.5 bg-warzone hover:bg-cyan-300 text-obsidian font-display font-bold uppercase tracking-wider text-sm px-3.5 py-2 rounded transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        Submit Intel
+                    </button>
+                </div>
+
+                <!-- Filter Tabs -->
+                <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar" aria-label="Game Categories">
+                    <button data-filter="ALL" onclick="setCategoryFilter('ALL')" class="filter-tab active-tab px-3.5 py-2 rounded font-display font-bold uppercase tracking-wider text-sm transition-all whitespace-nowrap bg-white text-obsidian">
+                        All Intel
+                    </button>
+                    <button data-filter="Apex Legends" onclick="setCategoryFilter('Apex Legends')" class="filter-tab px-3.5 py-2 rounded font-display font-bold uppercase tracking-wider text-sm transition-all whitespace-nowrap bg-slatepanel text-slate-300 border border-slateborder hover:border-apex hover:text-apex flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-apex"></span>
+                        Apex Legends
+                    </button>
+                    <button data-filter="PUBG: Battlegrounds" onclick="setCategoryFilter('PUBG: Battlegrounds')" class="filter-tab px-3.5 py-2 rounded font-display font-bold uppercase tracking-wider text-sm transition-all whitespace-nowrap bg-slatepanel text-slate-300 border border-slateborder hover:border-pubg hover:text-pubg flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-pubg"></span>
+                        PUBG
+                    </button>
+                    <button data-filter="Call of Duty: Warzone" onclick="setCategoryFilter('Call of Duty: Warzone')" class="filter-tab px-3.5 py-2 rounded font-display font-bold uppercase tracking-wider text-sm transition-all whitespace-nowrap bg-slatepanel text-slate-300 border border-slateborder hover:border-warzone hover:text-warzone flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-warzone"></span>
+                        Warzone
+                    </button>
+                </nav>
+
+                <!-- Search & Desktop Submit Intel Button -->
+                <div class="flex items-center gap-3">
+                    <div class="relative flex-1 lg:w-60">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            oninput="handleSearch(this.value)"
+                            placeholder="Search patch, TTK, PGC..." 
+                            class="w-full bg-slatepanel border border-slateborder focus:border-warzone rounded pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 font-mono focus:outline-none transition-colors"
+                        >
+                        <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+
+                    <button onclick="openWriteModal()" class="hidden lg:inline-flex items-center gap-1.5 bg-warzone hover:bg-cyan-300 text-obsidian font-display font-bold uppercase tracking-wider text-sm px-4 py-2 rounded shadow-lg shadow-warzone/20 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                        Submit Intel
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Featured Hero Dispatch -->
+        <section id="heroSection" class="mb-12">
+            <!-- Populated dynamically via JS so it stays synced with bookmarks/comments -->
+        </section>
+
+        <!-- Grid + Tactical Sidebar Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left 8 Columns: Article Feed -->
+            <div class="lg:col-span-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-3 border-b border-slateborder">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-1.5 h-6 bg-warzone"></div>
+                        <h2 id="feedHeading" class="font-display font-bold text-2xl uppercase tracking-wider text-white">Latest Tactical Dispatches</h2>
+                    </div>
+                    <span id="articleCountBadge" class="font-mono text-xs text-slate-400 bg-slatepanel border border-slateborder px-2.5 py-1 rounded">
+                        SHOWING 6 REPORTS
+                    </span>
+                </div>
+
+                <!-- Articles Container -->
+                <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Article cards injected by JS -->
+                </div>
+
+                <!-- Empty Search State -->
+                <div id="emptyState" class="hidden bg-slatepanel border border-slateborder rounded-lg p-12 text-center">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-800 flex items-center justify-center text-slate-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white uppercase tracking-wide">No Intel Found</h3>
+                    <p class="text-slate-400 text-sm mt-1 max-w-md mx-auto">No dispatches matched your current filter or search query. Try resetting your telemetry parameters.</p>
+                    <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-warzone text-obsidian font-display font-bold uppercase text-sm rounded hover:bg-cyan-300 transition-colors">
+                        Reset All Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right 4 Columns: Tactical Sidebar -->
+            <aside class="lg:col-span-4 space-y-6">
+
+                <!-- Widget 1: Live Patch Tracker -->
+                <div class="bg-slatepanel border border-slateborder rounded-lg p-5 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-warzone/5 rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display font-bold text-lg uppercase tracking-wider text-white flex items-center gap-2">
+                            <svg class="w-5 h-5 text-warzone" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            Live Patch Tracker
+                        </h3>
+                        <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">VERIFIED</span>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <!-- Apex Patch -->
+                        <div class="p-3 bg-obsidian/80 border-l-2 border-apex rounded-r">
+                            <div class="flex items-center justify-between text-xs font-mono mb-1">
+                                <span class="text-apex font-bold">APEX LEGENDS</span>
+                                <span class="text-slate-400">NOV 25, 2026</span>
+                            </div>
+                            <div class="text-sm font-semibold text-white">S30 Hotfix // E-District Lighting</div>
+                            <p class="text-xs text-slate-400 mt-1">Crypto drone deploy 1.3s; fog density -20%; draw distance 2x.</p>
+                        </div>
+
+                        <!-- PUBG Patch -->
+                        <div class="p-3 bg-obsidian/80 border-l-2 border-pubg rounded-r">
+                            <div class="flex items-center justify-between text-xs font-mono mb-1">
+                                <span class="text-pubg font-bold">PUBG: BATTLEGROUNDS</span>
+                                <span class="text-slate-400">PGC 2026 BUILD</span>
+                            </div>
+                            <div class="text-sm font-semibold text-white">Update 38.2 // Istanbul Esports</div>
+                            <p class="text-xs text-slate-400 mt-1">PGC Fantasy League live; PUBG x IVE collab cosmetics & Erangel tweaks.</p>
+                        </div>
+
+                        <!-- Warzone Patch -->
+                        <div class="p-3 bg-obsidian/80 border-l-2 border-warzone rounded-r">
+                            <div class="flex items-center justify-between text-xs font-mono mb-1">
+                                <span class="text-warzone font-bold">COD: WARZONE</span>
+                                <span class="text-slate-400">NOV 19, 2026</span>
+                            </div>
+                            <div class="text-sm font-semibold text-white">MW4 Season 1 Tuning Update</div>
+                            <p class="text-xs text-slate-400 mt-1">Close-range SMG/AR TTK shift; DMZ double payouts; S1 Reloaded Dec 3.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget 2: Trending Tactical Tags -->
+                <div class="bg-slatepanel border border-slateborder rounded-lg p-5">
+                    <h3 class="font-display font-bold text-lg uppercase tracking-wider text-white mb-3.5 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-pubg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg>
+                        Trending Intel Tags
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="quickTagSearch('TTK')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-warzone hover:text-warzone transition-colors">#CloseRangeTTK</button>
+                        <button onclick="quickTagSearch('PGC 2026')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-pubg hover:text-pubg transition-colors">#PGC2026Istanbul</button>
+                        <button onclick="quickTagSearch('Crypto')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-apex hover:text-apex transition-colors">#CryptoBuffs</button>
+                        <button onclick="quickTagSearch('E-District')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-apex hover:text-apex transition-colors">#EDistrictNight</button>
+                        <button onclick="quickTagSearch('Resurgence')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-warzone hover:text-warzone transition-colors">#ExtremeResurgence</button>
+                        <button onclick="quickTagSearch('Anti-Cheat')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-emerald-400 hover:text-emerald-400 transition-colors">#EAJavelin</button>
+                        <button onclick="quickTagSearch('Ranked')" class="font-mono text-xs px-2.5 py-1.5 rounded bg-obsidian border border-slateborder text-slate-300 hover:border-white hover:text-white transition-colors">#Season2Ranked</button>
+                    </div>
+                </div>
+
+                <!-- Widget 3: Tactical Briefing Newsletter -->
+                <div class="bg-gradient-to-br from-slatepanel to-[#0f172a] border border-warzone/30 rounded-lg p-5 relative">
+                    <div class="font-mono text-[11px] text-warzone uppercase tracking-widest mb-1">ENCRYPTED DISPATCH</div>
+                    <h3 class="font-display font-bold text-xl uppercase tracking-wide text-white">Dropzone Weekly Meta Brief</h3>
+                    <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                        Receive TTK spreadsheets, tournament bracket predictions, and zero-fluff patch breakdowns every Friday before weekend Ranked grinds.
+                    </p>
+                    <form id="newsletterForm" onsubmit="handleNewsletterSubmit(event)" class="mt-4 space-y-2.5">
+                        <input 
+                            type="email" 
+                            id="newsletterEmail"
+                            required
+                            placeholder="operator@dropzone.gg" 
+                            class="w-full bg-obsidian border border-slateborder focus:border-warzone rounded px-3 py-2 text-sm text-white placeholder-slate-500 font-mono focus:outline-none"
+                        >
+                        <button type="submit" class="w-full bg-warzone hover:bg-cyan-300 text-obsidian font-display font-bold uppercase tracking-wider text-sm py-2.5 rounded transition-colors cursor-pointer">
+                            Initialize Subscription
+                        </button>
+                    </form>
+                    <div id="newsletterFeedback" class="hidden mt-3 p-2.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+                        ✓ UPLINK CONFIRMED: Weekly meta telemetry routed to your inbox.
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#07090d] border-t border-slateborder mt-16 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="font-display font-bold text-xl tracking-wider text-white">DROPZONE <span class="text-warzone">// BR CHRONICLES</span></span>
+                <span class="text-slate-600">|</span>
+                <span class="font-mono text-xs text-slate-400">ESPORTS & META INTELLIGENCE</span>
+            </div>
+            <p class="font-mono text-xs text-slate-500 text-center md:text-right">
+                © 2026 DROPZONE MEDIA NETWORK. Covering Apex Legends, PUBG: Battlegrounds & Call of Duty: Warzone.
+            </p>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         FULL ARTICLE READER MODAL
+    ====================================================================== -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-obsidian/90 backdrop-blur-md p-2 sm:p-6">
+        <div class="max-w-4xl mx-auto bg-slatepanel border border-slateborder rounded-lg shadow-2xl overflow-hidden my-4 relative">
+            
+            <!-- Reading Progress Bar -->
+            <div class="sticky top-0 z-20 w-full h-1.5 bg-obsidian">
+                <div id="readingProgressBar" class="h-full bg-warzone transition-all duration-150" style="width: 0%"></div>
+            </div>
+
+            <!-- Sticky Modal Action Header -->
+            <div class="sticky top-1.5 z-20 bg-slatepanel/95 backdrop-blur border-b border-slateborder px-4 sm:px-8 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2 font-mono text-xs text-slate-400">
+                    <span id="modalCategoryBadge" class="px-2 py-0.5 rounded font-bold uppercase">CATEGORY</span>
+                    <span class="hidden sm:inline">•</span>
+                    <span id="modalReadTime" class="hidden sm:inline">5 MIN READ</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="modalBookmarkBtn" onclick="toggleCurrentArticleBookmark()" class="px-3 py-1.5 rounded bg-obsidian border border-slateborder hover:border-amber-400 text-xs font-mono text-slate-300 flex items-center gap-1.5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                        <span id="modalBookmarkText">BOOKMARK</span>
+                    </button>
+
+                    <button onclick="shareCurrentArticle()" class="px-3 py-1.5 rounded bg-obsidian border border-slateborder hover:border-warzone text-xs font-mono text-slate-300 flex items-center gap-1.5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                        <span id="modalShareText">SHARE</span>
+                    </button>
+
+                    <button onclick="closeArticleModal()" class="p-1.5 rounded bg-obsidian border border-slateborder hover:border-apex hover:text-apex text-slate-400 transition-colors" aria-label="Close reader">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Banner Graphic -->
+            <div id="modalBannerContainer" class="w-full h-52 sm:h-64 relative overflow-hidden border-b border-slateborder">
+                <!-- Vector illustration injected here -->
+            </div>
+
+            <!-- Modal Article Body -->
+            <div class="p-6 sm:p-10">
+                <h1 id="modalTitle" class="font-display font-bold text-3xl sm:text-4xl text-white leading-tight mb-4">
+                    Article Title
+                </h1>
+
+                <div class="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400 pb-6 mb-6 border-b border-slateborder">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 rounded bg-warzone/20 border border-warzone/40 flex items-center justify-center text-warzone font-bold">DZ</div>
+                        <span id="modalAuthor" class="text-slate-200">AUTHOR</span>
+                    </div>
+                    <span>|</span>
+                    <span id="modalDate">DATE</span>
+                    <span>|</span>
+                    <span id="modalPatchTag" class="text-warzone">PATCH</span>
+                </div>
+
+                <!-- Rich Formatted Content -->
+                <div id="modalBody" class="article-prose text-base">
+                    <!-- Paragraphs, bullet lists, tables injected here -->
+                </div>
+
+                <!-- Interactive Comments Section -->
+                <div class="mt-12 pt-8 border-t border-slateborder">
+                    <h3 class="font-display font-bold text-2xl uppercase tracking-wider text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-warzone" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                        Squad Comms (<span id="modalCommentCount">0</span>)
+                    </h3>
+
+                    <!-- Add Comment Form -->
+                    <form onsubmit="submitComment(event)" class="bg-obsidian border border-slateborder rounded-lg p-4 mb-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                            <input 
+                                type="text" 
+                                id="commentAuthorInput" 
+                                required 
+                                placeholder="Callsign / Gamertag" 
+                                class="bg-slatepanel border border-slateborder focus:border-warzone rounded px-3 py-2 text-sm text-white font-mono focus:outline-none"
+                            >
+                            <input 
+                                type="text" 
+                                id="commentTextInput" 
+                                required 
+                                placeholder="Drop your tactical take on this patch..." 
+                                class="sm:col-span-2 bg-slatepanel border border-slateborder focus:border-warzone rounded px-3 py-2 text-sm text-white focus:outline-none"
+                            >
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-warzone hover:bg-cyan-300 text-obsidian font-display font-bold uppercase tracking-wider text-xs px-4 py-2 rounded transition-colors cursor-pointer">
+                                Transmit Comment
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Comments List -->
+                    <div id="modalCommentsList" class="space-y-3">
+                        <!-- Comments injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         SUBMIT INTEL / WRITE NEW POST MODAL
+    ====================================================================== -->
+    <div id="writeModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-obsidian/90 backdrop-blur-md p-4 flex items-center justify-center">
+        <div class="max-w-2xl w-full bg-slatepanel border border-warzone/40 rounded-lg shadow-2xl overflow-hidden my-8">
+            <div class="bg-obsidian px-6 py-4 border-b border-slateborder flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-warzone rounded-full animate-pulse"></span>
+                    <h2 class="font-display font-bold text-xl uppercase tracking-wider text-white">Submit Field Intel // Publish Dispatch</h2>
+                </div>
+                <button onclick="closeWriteModal()" class="text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form onsubmit="publishNewArticle(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-mono text-xs text-slate-400 uppercase mb-1">Battle Royale Title</label>
+                        <select id="newPostCategory" class="w-full bg-obsidian border border-slateborder focus:border-warzone rounded px-3 py-2.5 text-sm text-white font-mono focus:outline-none">
+                            <option value="Apex Legends">Apex Legends</option>
+                            <option value="PUBG: Battlegrounds">PUBG: Battlegrounds</option>
+                            <option value="Call of Duty: Warzone">Call of Duty: Warzone</option>
+                            <option value="Cross-Game Analysis">Cross-Game Analysis</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-mono text-xs text-slate-400 uppercase mb-1">Operator / Author Handle</label>
+                        <input type="text" id="newPostAuthor" required placeholder="e.g. VANGUARD_ACTUAL" class="w-full bg-obsidian border border-slateborder focus:border-warzone rounded px-3 py-2.5 text-sm text-white font-mono focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-mono text-xs text-slate-400 uppercase mb-1">Headline</label>
+                    <input type="text" id="newPostTitle" required placeholder="e.g. R-99 Recoil Pattern Breakdown After Latest Hotfix" class="w-full bg-obsidian border border-slateborder focus:border-warzone rounded px-3 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-mono text-xs text-slate-400 uppercase mb-1">Tactical Excerpt (Summary)</label>
+                    <input type="text" id="newPostExcerpt" required placeholder="Brief 1-2 sentence overview for the main feed card..." class="w-full bg-obsidian border border-slateborder focus:border-warzone rounded px-3 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-mono text-xs text-slate-400 uppercase mb-1">Full Intelligence Report</label>
+                    <textarea id="newPostContent" rows="5" required placeholder="Write your full patch breakdown, loadout numbers, or esports analysis..." class="w-full bg-obsidian border border-slateborder focus:border-warzone rounded px-3 py-2.5 text-sm text-white focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeWriteModal()" class="px-4 py-2 rounded border border-slateborder text-slate-300 hover:text-white font-display font-bold uppercase text-sm">
+                        Abort
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded bg-warzone hover:bg-cyan-300 text-obsidian font-display font-bold uppercase tracking-wider text-sm shadow-lg shadow-warzone/20 cursor-pointer">
+                        Publish To Feed
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT APPLICATION LOGIC & RICH DATABASE
+    ====================================================================== -->
+    <script>
+        // Custom Vector Graphic Generator for Zero Broken Images
+        function generateTacticalSVG(theme, codeTag) {
+            if (theme === 'warzone') {
+                return `
+                <svg viewBox="0 0 800 360" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="wzGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#071921"/>
+                            <stop offset="50%" stop-color="#0c2d3a"/>
+                            <stop offset="100%" stop-color="#0b0e14"/>
+                        </linearGradient>
+                        <pattern id="wzGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#00e5ff" stroke-opacity="0.12" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="800" height="360" fill="url(#wzGrad)"/>
+                    <rect width="800" height="360" fill="url(#wzGrid)"/>
+                    <!-- Radar Rings -->
+                    <circle cx="620" cy="180" r="190" fill="none" stroke="#00e5ff" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="8 6"/>
+                    <circle cx="620" cy="180" r="130" fill="none" stroke="#10b981" stroke-opacity="0.25" stroke-width="1.5"/>
+                    <circle cx="620" cy="180" r="65" fill="none" stroke="#00e5ff" stroke-opacity="0.4" stroke-width="2"/>
+                    <line x1="400" y1="180" x2="800" y2="180" stroke="#00e5ff" stroke-opacity="0.25" stroke-width="1"/>
+                    <line x1="620" y1="0" x2="620" y2="360" stroke="#00e5ff" stroke-opacity="0.25" stroke-width="1"/>
+                    <!-- Tactical Telemetry Bars -->
+                    <rect x="40" y="275" width="180" height="6" fill="#00e5ff" fill-opacity="0.7"/>
+                    <rect x="40" y="290" width="110" height="4" fill="#10b981" fill-opacity="0.6"/>
+                    <text x="40" y="60" fill="#00e5ff" font-family="monospace" font-size="14" font-weight="bold" opacity="0.85">SYS.WARZONE // ${codeTag}</text>
+                    <polygon points="620,165 632,188 608,188" fill="#00e5ff" fill-opacity="0.8"/>
+                </svg>`;
+            } else if (theme === 'apex') {
+                return `
+                <svg viewBox="0 0 800 360" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="apxGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#240b10"/>
+                            <stop offset="55%" stop-color="#3b1219"/>
+                            <stop offset="100%" stop-color="#0b0e14"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="360" fill="url(#apxGrad)"/>
+                    <!-- Angular Apex Chevron Geometry -->
+                    <polygon points="560,40 720,310 655,310 560,145 465,310 400,310" fill="#ff4655" fill-opacity="0.22" stroke="#ff4655" stroke-width="2"/>
+                    <polygon points="560,190 615,285 505,285" fill="#ff4655" fill-opacity="0.45"/>
+                    <line x1="0" y1="310" x2="800" y2="310" stroke="#ff4655" stroke-opacity="0.3" stroke-width="2"/>
+                    <rect x="40" y="275" width="160" height="6" fill="#ff4655" fill-opacity="0.85"/>
+                    <text x="40" y="60" fill="#ff4655" font-family="monospace" font-size="14" font-weight="bold" opacity="0.9">APEX.NET // ${codeTag}</text>
+                </svg>`;
+            } else if (theme === 'pubg') {
+                return `
+                <svg viewBox="0 0 800 360" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="pubgGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#231907"/>
+                            <stop offset="55%" stop-color="#3a280b"/>
+                            <stop offset="100%" stop-color="#0b0e14"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="360" fill="url(#pubgGrad)"/>
+                    <!-- Topographic Contour Circles -->
+                    <ellipse cx="590" cy="180" rx="220" ry="130" fill="none" stroke="#f59e0b" stroke-opacity="0.2" stroke-width="2"/>
+                    <ellipse cx="590" cy="180" rx="160" ry="90" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="12 6"/>
+                    <ellipse cx="590" cy="180" rx="95" ry="50" fill="none" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="2.5"/>
+                    <!-- Supply Crate Icon -->
+                    <rect x="565" y="155" width="50" height="50" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="2"/>
+                    <line x1="565" y1="155" x2="615" y2="205" stroke="#f59e0b" stroke-width="1.5"/>
+                    <rect x="40" y="275" width="160" height="6" fill="#f59e0b" fill-opacity="0.85"/>
+                    <text x="40" y="60" fill="#f59e0b" font-family="monospace" font-size="14" font-weight="bold" opacity="0.9">PUBG.INTEL // ${codeTag}</text>
+                </svg>`;
+            } else {
+                return `
+                <svg viewBox="0 0 800 360" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="crossGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#09201a"/>
+                            <stop offset="50%" stop-color="#11382e"/>
+                            <stop offset="100%" stop-color="#0b0e14"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="360" fill="url(#crossGrad)"/>
+                    <!-- Tri-Sector Comparison Bars -->
+                    <rect x="470" y="90" width="45" height="200" fill="#ff4655" fill-opacity="0.55"/>
+                    <rect x="545" y="130" width="45" height="160" fill="#f59e0b" fill-opacity="0.55"/>
+                    <rect x="620" y="70" width="45" height="220" fill="#00e5ff" fill-opacity="0.55"/>
+                    <line x1="440" y1="290" x2="700" y2="290" stroke="#10b981" stroke-width="2"/>
+                    <rect x="40" y="275" width="160" height="6" fill="#10b981" fill-opacity="0.85"/>
+                    <text x="40" y="60" fill="#10b981" font-family="monospace" font-size="14" font-weight="bold" opacity="0.9">META.MATRIX // ${codeTag}</text>
+                </svg>`;
+            }
+        }
+
+        // Initial Blog Posts Data (Late-November 2026 Battle Royale Intel)
+        const initialArticles = [
+            {
+                id: 'wz-s1-reloaded-preview',
+                featured: true,
+                category: 'Call of Duty: Warzone',
+                theme: 'warzone',
+                codeTag: 'MW4 // S1 RELOADED',
+                date: 'NOV 26, 2026',
+                readTime: '6 MIN READ',
+                author: 'CAPT. RYAN "GHOSTLINE" MERCER',
+                title: 'MW4 Warzone Season 1 Reloaded Preview: Extreme Resurgence, Close-Range TTK Shifts & Season 2 Ranked Confirmed',
+                excerpt: 'Following the November 19 close-range weapon tuning and DMZ payout overhaul, Infinity Ward has locked in December 3 for Season 1 Reloaded—bringing high-velocity Extreme Resurgence and confirming Ranked Play for Season 2.',
+                tags: ['Warzone', 'MW4', 'TTK', 'Resurgence', 'Ranked'],
+                content: `
+                    <p>Call of Duty: Warzone's Modern Warfare 4 integration has entered a decisive competitive phase. After weeks of community telemetry surrounding sub-15-meter gunfights, the <strong>November 19 MW4/Warzone patch</strong> fundamentally reshaped close-quarters lethality while injecting fresh economic incentives into DMZ extraction runs.</p>
+                    
+                    <h3>Recap: What Changed in the November 19 Patch</h3>
+                    <p>Before diving into next week's mid-season update, operators need to account for the baseline weapon and economy shifts already live on the servers:</p>
+                    <ul>
+                        <li><strong>Close-Range TTK Adjustments:</strong> Select high-fire-rate SMGs saw upper-torso multipliers normalized, raising average close-range Time-To-Kill by roughly 35–48ms so reaction tracking matters more than pure hip-fire spray.</li>
+                        <li><strong>DMZ Double Payouts & Contract Velocity:</strong> Contract cash rewards and dead-drop extraction bonuses were doubled across DMZ sectors, accelerating regain loops and buy-station UAV economy.</li>
+                        <li><strong>Audio Occlusion Polish:</strong> Vertical footstep audio in multi-story concrete structures received a high-frequency clarity pass.</li>
+                    </ul>
+
+                    <h3>December 3: Season 1 Reloaded LTMs</h3>
+                    <p>Mark your tactical calendar for <strong>December 3, 2026</strong>. Season 1 Reloaded introduces two distinct Limited-Time Modes engineered to test both hyper-aggressive squads and long-range ballistic specialists:</p>
+                    <ul>
+                        <li><strong>Extreme Resurgence:</strong> Player counts surge with compressed circle timers and accelerated resurgence countdowns. Expect third-party engagements within 10 seconds of every squad wipe.</li>
+                        <li><strong>Rockets and Snipers:</strong> A pure chaos LTM stripping out standard automatic primaries in favor of heavy launchers, anti-materiel sniper rifles, and mobility field upgrades.</li>
+                    </ul>
+
+                    <h3>Season 2 Ranked Play & Private Matches Confirmed</h3>
+                    <p>Perhaps the biggest competitive headline comes directly from Infinity Ward's studio roadmap: <strong>Warzone Ranked Play and full custom Private Matches are officially confirmed for Season 2</strong>. Tournament organizers and scrim lobbies will finally have full rule-set customization, observer overlays, and SR ladder integrity right out of the gate when Season 2 deploys.</p>
+                `,
+                comments: [
+                    { author: 'KiloActual_TTV', time: '2h ago', text: 'The Nov 19 SMG tuning actually lets you turn on people in stairwells now instead of evaporating in 4 frames.' },
+                    { author: 'ValkyrieDrop', time: '45m ago', text: 'Private matches coming in Season 2 is huge for weekend community tourneys.' }
+                ]
+            },
+            {
+                id: 'apex-edistrict-crypto-nov25',
+                featured: false,
+                category: 'Apex Legends',
+                theme: 'apex',
+                codeTag: 'PATCH NOV 25 // S30',
+                date: 'NOV 25, 2026',
+                readTime: '5 MIN READ',
+                author: 'ELENA "WRAITHLINE" ROSTOVA',
+                title: 'E-District Night Returns With Overhauled Lighting & Massive Crypto Drone Buffs',
+                excerpt: 'Respawn’s November 25 hotfix clears the neon haze across E-District Night with 40% lower fog brightness, doubled draw distance, and a game-changing 1.3-second Crypto drone deployment.',
+                tags: ['Apex Legends', 'E-District', 'Crypto', 'Patch Notes'],
+                content: `
+                    <p>When E-District Night first rotated into the Season 30 playlist, players loved the cyberpunk verticality—but struggled with heavy atmospheric bloom obscuring mid-range sightlines. On <strong>November 25, 2026</strong>, Respawn deployed a targeted visual and Legend balance update that immediately transforms both Ranked and pub pacing.</p>
+
+                    <h3>E-District Night Visibility Overhaul</h3>
+                    <p>Rather than brightening the skybox into daytime, Respawn surgically tuned volumetric haze so the neon skyline pops while enemy silhouettes remain crystal clear:</p>
+                    <ul>
+                        <li><strong>20% Less Fog Density:</strong> Mid-street alleys and rooftop bridges no longer wash out 2x–4x optic engagements.</li>
+                        <li><strong>40% Less Fog Brightness:</strong> Eliminates the harsh glare around neon signage that previously masked muzzle flash and Legend outlines.</li>
+                        <li><strong>Doubled Draw Distance:</strong> Sniper and Marksman users can now cleanly track rotations across adjacent district towers.</li>
+                    </ul>
+
+                    <h3>Crypto Receives His Snappiest Buff Yet</h3>
+                    <p>Recon mains have waited years for Crypto to feel fluid in high-tempo diamond and master lobbies. The November 25 update slashes mechanical downtime:</p>
+                    <ul>
+                        <li><strong>Drone Deploy & Entry Time:</strong> Reduced drastically from <strong>2.2 seconds down to 1.3 seconds</strong>, allowing near-instant EMP setups or banner checks mid-slide.</li>
+                        <li><strong>Battery Drain Rework:</strong> Drone battery now <strong>only drains while actively piloting</strong>, letting parked overhead surveillance cams hold choke points indefinitely unless shot down.</li>
+                    </ul>
+                `,
+                comments: [
+                    { author: 'OffTheGridMain', time: '4h ago', text: '1.3s drone entry feels buttery smooth! You can throw it behind cover and pop EMP before the enemy even finishes a bat.' }
+                ]
+            },
+            {
+                id: 'pubg-pgc-2026-istanbul',
+                featured: false,
+                category: 'PUBG: Battlegrounds',
+                theme: 'pubg',
+                codeTag: 'PGC 2026 // ISTANBUL',
+                date: 'NOV 25, 2026',
+                readTime: '5 MIN READ',
+                author: 'MARCUS "CHICKEN_DINNER" CHEN',
+                title: 'PGC 2026 & PUBG Fantasy League: Building Your Dream Roster Before Istanbul',
+                excerpt: 'With 32 global squads landing in Istanbul on December 1 for the PUBG Global Championship 2026, dynamic team pricing in PUBG Fantasy and the PUBG x IVE collab are live now.',
+                tags: ['PUBG', 'PGC 2026', 'Esports', 'Fantasy League'],
+                content: `
+                    <p>The road to Istanbul reaches ignition next week. Starting <strong>December 1, 2026</strong>, 32 of the world's sharpest battle royale rosters converge in Türkiye for the <strong>PUBG Global Championship (PGC) 2026</strong>—and Krafton has rolled out an interactive Fantasy League alongside the high-energy <strong>PUBG x IVE</strong> collaboration.</p>
+
+                    <h3>How Dynamic Pricing Works in PUBG Fantasy League</h3>
+                    <p>Unlike static fantasy brackets, PGC 2026 Fantasy uses a live <strong>dynamic team pricing</strong> algorithm that shifts after each matchday based on placement points, damage output, and survival time:</p>
+                    <ul>
+                        <li><strong>32-Team Global Pool:</strong> Managers must balance superstar fraggers from Americas and EMEA powerhouses with high-value APAC sleepers to stay under the salary cap.</li>
+                        <li><strong>Captain Multiplier Strategy:</strong> Assigning your Captain slot to an aggressive entry fragger during Group Stage Miramar lobbies can yield massive kill-point spikes.</li>
+                        <li><strong>Pick’Em & Esports Shop Rewards:</strong> Earning fantasy points unlocks exclusive PGC 2026 weapon skins and voting coupons.</li>
+                    </ul>
+
+                    <h3>PUBG x IVE Collaboration Rollout</h3>
+                    <p>Coinciding with the championship hype, the <strong>PUBG x IVE</strong> crossover brings custom stage-inspired emotes, lobby music tracks, and themed tactical gear sets to live servers—giving fans plenty to rep while watching the Istanbul broadcast.</p>
+                `,
+                comments: [
+                    { author: 'ErangelBridgeCamp', time: '5h ago', text: 'Locking in two underdog APAC fraggers early before their dynamic price shoots up after Day 1.' }
+                ]
+            },
+            {
+                id: 'wz-close-range-meta-nov24',
+                featured: false,
+                category: 'Call of Duty: Warzone',
+                theme: 'warzone',
+                codeTag: 'LOADOUT LAB // NOV 24',
+                date: 'NOV 24, 2026',
+                readTime: '4 MIN READ',
+                author: 'DEVON "RECOIL" BROOKS',
+                title: 'Best Close-Range Meta Loadouts After the November 19 TTK Tuning',
+                excerpt: 'The Nov 19 weapon pass dethroned brainless hip-fire builds. Here are the top precision SMG and sniper-support AR builds, plus how to unlock the Astaroth .57 "Bird Call" blueprint.',
+                tags: ['Warzone', 'Loadouts', 'TTK', 'Meta'],
+                content: `
+                    <p>When Infinity Ward adjusted close-range damage multipliers on November 19, several popular SMG builds dropped by nearly 15% in effective damage-per-magazine. Our ballistics lab tested every competitive close-quarters option to identify what dominates right now.</p>
+
+                    <h3>Top Close-Quarters Contenders</h3>
+                    <ul>
+                        <li><strong>Precision Burst / High-Control SMG Build:</strong> Prioritize horizontal recoil stabilization and ADS movement speed over pure sprint-to-fire. Hitting 2 neck/upper-chest shots restores pre-patch TTK values.</li>
+                        <li><strong>Sniper-Support Short-Barrel AR:</strong> With SMGs losing a step between 12m and 22m, lightweight 5.56 assault rifles built for strafe speed have reclaimed the building-breach role.</li>
+                    </ul>
+
+                    <h3>Event Spotlight: Astaroth .57 "Bird Call" Blueprint</h3>
+                    <p>Don't miss the active Season 1 tactical challenge track awarding the <strong>Astaroth .57 "Bird Call"</strong> weapon blueprint. Featuring clean custom iron sights and a tuned low-flash muzzle, it serves as an ideal secondary sidearm when running Overkill-free perk packages.</p>
+                `,
+                comments: []
+            },
+            {
+                id: 'apex-season-30-roadmap',
+                featured: false,
+                category: 'Apex Legends',
+                theme: 'apex',
+                codeTag: 'S30 ROADMAP ANALYSIS',
+                date: 'NOV 22, 2026',
+                readTime: '6 MIN READ',
+                author: 'ELENA "WRAITHLINE" ROSTOVA',
+                title: 'Season 30 & Beyond: What Respawn’s "Always On" Roadmap Means for Ranked',
+                excerpt: 'Faster hotfix cadences, E-District and Olympus map rotations, Legend class perk refinements, and EA Javelin Anti-Cheat kernel enforcement are reshaping Season 30 Ranked.',
+                tags: ['Apex Legends', 'Ranked', 'Anti-Cheat', 'E-District'],
+                content: `
+                    <p>Celebrating a milestone 30th season, Respawn Entertainment has shifted away from waiting 45 days for mid-season patches. Under the studio's <strong>"Always On" live-service philosophy</strong>, map lighting, Legend tuning, and competitive integrity updates now ship on a rapid bi-weekly cadence.</p>
+
+                    <h3>Map Rotation: E-District & Olympus</h3>
+                    <p>Season 30’s Ranked split pairs the dense multi-level combat of <strong>E-District</strong> with the high-mobility open sightlines of <strong>Olympus</strong>. Squads must adapt macro-rotations quickly—Trident and Valkyrie/Crypto compositions thrive on Olympus, whereas Controller legends lock down E-District's final rings.</p>
+
+                    <h3>EA Javelin Anti-Cheat Impact</h3>
+                    <p>Competitive integrity in Pred and Master lobbies has seen measurable improvement following expanded <strong>EA Javelin Anti-Cheat</strong> enforcement. Automated hardware-level detection and rapid ban waves have drastically curtailed rage-hacking during peak weekend Ranked hours.</p>
+                `,
+                comments: []
+            },
+            {
+                id: 'pubg-united-2026-turkiye',
+                featured: false,
+                category: 'PUBG: Battlegrounds',
+                theme: 'pubg',
+                codeTag: 'PUBG UNITED 2026',
+                date: 'NOV 20, 2026',
+                readTime: '5 MIN READ',
+                author: 'MARCUS "CHICKEN_DINNER" CHEN',
+                title: 'PUBG UNITED 2026: How PC & Mobile Championships Converge in Türkiye',
+                excerpt: 'Ahead of the December 11–13 Grand Finals in Türkiye, we break down the historic convergence of PUBG PC and PUBG Mobile esports and the survival meta on Erangel and Miramar.',
+                tags: ['PUBG', 'PUBG UNITED', 'Esports', 'Erangel'],
+                content: `
+                    <p>Esports history is set for <strong>December 11–13, 2026</strong>, as <strong>PUBG UNITED 2026</strong> brings both the PC PUBG Global Championship and PUBG Mobile Global Championship Grand Finals together under one unified arena spectacle in Türkiye.</p>
+
+                    <h3>Survival Stage Meta on Erangel & Miramar</h3>
+                    <p>In high-stakes LAN survival stages, early compound scouting and vehicle preservation dictate late-game win probability:</p>
+                    <ul>
+                        <li><strong>Erangel Hard-Shifts:</strong> Teams are prioritizing emergency pickup flares and dual-DMR setups (Mk12 / Mini14) to punish water and bridge crossings during Phase 4 shifts.</li>
+                        <li><strong>Miramar Terrain Control:</strong> Smoke grenade stacks (6–8 per player) have become mandatory for crossing open desert ridges during Phase 6–8 collapses.</li>
+                    </ul>
+                `,
+                comments: []
+            },
+            {
+                id: 'cross-game-state-of-br-2026',
+                featured: false,
+                category: 'Cross-Game Analysis',
+                theme: 'cross',
+                codeTag: 'COMPARATIVE TELEMETRY',
+                date: 'NOV 18, 2026',
+                readTime: '7 MIN READ',
+                author: 'DROPZONE ANALYTICS DESK',
+                title: 'State of Battle Royale Late 2026: Pacing, TTK, and Anti-Cheat Compared Across Apex, PUBG & Warzone',
+                excerpt: 'From Apex’s high-TTK movement duels to PUBG’s unforgiving ballistic realism and Warzone’s MW4 resurgence tempo—how the Big Three stack up heading into December 2026.',
+                tags: ['TTK', 'Anti-Cheat', 'Apex Legends', 'PUBG', 'Warzone'],
+                content: `
+                    <p>As we close out November 2026, the Battle Royale genre is healthier and more mechanically distinct than ever. Rather than copying each other, <strong>Apex Legends</strong>, <strong>PUBG: Battlegrounds</strong>, and <strong>Call of Duty: Warzone</strong> have doubled down on their core identities.</p>
+
+                    <h3>Late-2026 Tactical Telemetry Matrix</h3>
+                    <div class="overflow-x-auto my-6 border border-slateborder rounded-lg">
+                        <table class="w-full text-left border-collapse font-mono text-xs">
+                            <thead>
+                                <tr class="bg-obsidian text-slate-300 border-b border-slateborder">
+                                    <th class="p-3">METRIC</th>
+                                    <th class="p-3 text-apex">APEX LEGENDS (S30)</th>
+                                    <th class="p-3 text-pubg">PUBG (PGC BUILD)</th>
+                                    <th class="p-3 text-warzone">WARZONE (MW4 S1)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slateborder bg-slatepanel/60">
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Avg. Close-Range TTK</td>
+                                    <td class="p-3">1,050ms – 1,300ms</td>
+                                    <td class="p-3">220ms – 380ms</td>
+                                    <td class="p-3">560ms – 680ms (Post-Nov 19)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Primary Pacing Driver</td>
+                                    <td class="p-3">Ability combos & Evo shields</td>
+                                    <td class="p-3">Vehicle rotations & blue-zone</td>
+                                    <td class="p-3">Buy stations, UAVs & Resurgence</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Anti-Cheat Architecture</td>
+                                    <td class="p-3">EA Javelin Kernel</td>
+                                    <td class="p-3">Zakynthos + Kernel Shield</td>
+                                    <td class="p-3">RICOCHET Kernel Driver</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Dec 2026 Focal Point</td>
+                                    <td class="p-3">E-District Night & Crypto Meta</td>
+                                    <td class="p-3">PGC Istanbul & PUBG UNITED</td>
+                                    <td class="p-3">S1 Reloaded (Dec 3) & S2 Ranked</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>The Verdict for Competitive Squads</h3>
+                    <p>If you crave pure tracking endurance and hero synergy, <strong>Apex Season 30</strong> is firing on all cylinders. If methodical circle positioning and high-stakes LAN esports excite you, <strong>PUBG's Istanbul crescendo</strong> is unmatched. And if you want fast-paced arcade-tactical gunplay with a revitalized close-range TTK, <strong>MW4 Warzone</strong> has found its groove.</p>
+                `,
+                comments: [
+                    { author: 'TacticalNomad', time: '1d ago', text: 'That TTK comparison table explains why switching between PUBG and Apex in the same night breaks my muscle memory!' }
+                ]
+            }
+        ];
+
+        // Application State
+        let articles = JSON.parse(localStorage.getItem('dropzone_articles_v1')) || initialArticles;
+        let bookmarkedIds = JSON.parse(localStorage.getItem('dropzone_bookmarks_v1')) || ['wz-s1-reloaded-preview'];
+        let currentCategory = 'ALL';
+        let currentSearch = '';
+        let showOnlySaved = false;
+        let activeModalArticleId = null;
+
+        // Save state helper
+        function saveState() {
+            localStorage.setItem('dropzone_articles_v1', JSON.stringify(articles));
+            localStorage.setItem('dropzone_bookmarks_v1', JSON.stringify(bookmarkedIds));
+            updateSavedCounter();
+        }
+
+        function updateSavedCounter() {
+            document.getElementById('savedCount').textContent = bookmarkedIds.length;
+        }
+
+        // Theme color helper
+        function getThemeStyles(theme) {
+            switch (theme) {
+                case 'apex':
+                    return {
+                        badge: 'bg-apex/15 text-apex border border-apex/40',
+                        cardHover: 'card-apex',
+                        accentText: 'text-apex',
+                        borderAccent: 'border-apex'
+                    };
+                case 'pubg':
+                    return {
+                        badge: 'bg-pubg/15 text-pubg border border-pubg/40',
+                        cardHover: 'card-pubg',
+                        accentText: 'text-pubg',
+                        borderAccent: 'border-pubg'
+                    };
+                case 'warzone':
+                    return {
+                        badge: 'bg-warzone/15 text-warzone border border-warzone/40',
+                        cardHover: 'card-warzone',
+                        accentText: 'text-warzone',
+                        borderAccent: 'border-warzone'
+                    };
+                default:
+                    return {
+                        badge: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40',
+                        cardHover: 'card-cross',
+                        accentText: 'text-emerald-400',
+                        borderAccent: 'border-emerald-400'
+                    };
+            }
+        }
+
+        // Render Featured Hero Section
+        function renderHero() {
+            const heroSection = document.getElementById('heroSection');
+            const featured = articles.find(a => a.featured) || articles[0];
+            
+            // Hide hero when user is actively searching or filtering a specific sub-tab
+            if (currentCategory !== 'ALL' || currentSearch.trim() !== '' || showOnlySaved) {
+                heroSection.classList.add('hidden');
+                return;
+            }
+            heroSection.classList.remove('hidden');
+
+            const isSaved = bookmarkedIds.includes(featured.id);
+
+            heroSection.innerHTML = `
+                <div class="bg-slatepanel border border-warzone/40 rounded-lg overflow-hidden shadow-2xl relative group">
+                    <div class="grid grid-cols-1 lg:grid-cols-12">
+                        <!-- Hero Graphic Left/Top -->
+                        <div class="lg:col-span-5 relative min-h-[240px] lg:min-h-full overflow-hidden border-b lg:border-b-0 lg:border-r border-slateborder cursor-pointer" onclick="openArticleModal('${featured.id}')">
+                            ${generateTacticalSVG(featured.theme, featured.codeTag)}
+                            <div class="absolute inset-0 scanlines pointer-events-none"></div>
+                            <div class="absolute top-4 left-4 flex items-center gap-2">
+                                <span class="bg-warzone text-obsidian font-mono font-bold text-xs px-2.5 py-1 rounded uppercase tracking-wider shadow">
+                                    ★ FEATURED DISPATCH
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Hero Content Right/Bottom -->
+                        <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2.5 mb-3 font-mono text-xs">
+                                    <span class="px-2.5 py-0.5 rounded bg-warzone/15 text-warzone border border-warzone/40 font-bold uppercase">
+                                        ${featured.category}
+                                    </span>
+                                    <span class="text-slate-400">${featured.date}</span>
+                                    <span class="text-slate-600">•</span>
+                                    <span class="text-slate-400">${featured.readTime}</span>
+                                </div>
+
+                                <h1 onclick="openArticleModal('${featured.id}')" class="font-display font-bold text-2xl sm:text-4xl text-white hover:text-warzone transition-colors leading-tight cursor-pointer mb-4">
+                                    ${featured.title}
+                                </h1>
+
+                                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                                    ${featured.excerpt}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slateborder">
+                                <div class="font-mono text-xs text-slate-400">
+                                    BY <span class="text-slate-200 font-semibold">${featured.author}</span>
+                                </div>
+
+                                <div class="flex items-center gap-2.5">
+                                    <button onclick="toggleBookmark('${featured.id}', event)" class="px-3 py-2 rounded bg-obsidian border ${isSaved ? 'border-amber-400 text-amber-400' : 'border-slateborder text-slate-300 hover:border-amber-400'} font-mono text-xs flex items-center gap-1.5 transition-colors cursor-pointer">
+                                        <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                                        ${isSaved ? 'SAVED' : 'SAVE'}
+                                    </button>
+
+                                    <button onclick="openArticleModal('${featured.id}')" class="bg-warzone hover:bg-cyan-300 text-obsidian font-display font-bold uppercase tracking-wider text-sm px-5 py-2 rounded transition-all flex items-center gap-2 cursor-pointer">
+                                        Read Full Intel
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render Main Article Grid
+        function renderArticles() {
+            const grid = document.getElementById('articlesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countBadge = document.getElementById('articleCountBadge');
+            const feedHeading = document.getElementById('feedHeading');
+
+            // Filter logic
+            let filtered = articles.filter(article => {
+                // Exclude hero from grid only when viewing unfiltered ALL view
+                if (currentCategory === 'ALL' && currentSearch.trim() === '' && !showOnlySaved && article.featured) {
+                    return false;
+                }
+                if (showOnlySaved && !bookmarkedIds.includes(article.id)) {
+                    return false;
+                }
+                if (currentCategory !== 'ALL' && article.category !== currentCategory) {
+                    return false;
+                }
+                if (currentSearch.trim() !== '') {
+                    const q = currentSearch.toLowerCase();
+                    const inTitle = article.title.toLowerCase().includes(q);
+                    const inExcerpt = article.excerpt.toLowerCase().includes(q);
+                    const inCategory = article.category.toLowerCase().includes(q);
+                    const inTags = (article.tags || []).some(t => t.toLowerCase().includes(q));
+                    return inTitle || inExcerpt || inCategory || inTags;
+                }
+                return true;
+            });
+
+            // Update Heading & Counter
+            if (showOnlySaved) {
+                feedHeading.textContent = 'Bookmarked Tactical Intel';
+            } else if (currentCategory !== 'ALL') {
+                feedHeading.textContent = `${currentCategory} Dispatches`;
+            } else if (currentSearch.trim() !== '') {
+                feedHeading.textContent = `Search Results: "${currentSearch}"`;
+            } else {
+                feedHeading.textContent = 'Latest Tactical Dispatches';
+            }
+
+            countBadge.textContent = `SHOWING ${filtered.length} REPORT${filtered.length === 1 ? '' : 'S'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(article => {
+                const styles = getThemeStyles(article.theme);
+                const isSaved = bookmarkedIds.includes(article.id);
+                const commentCount = article.comments ? article.comments.length : 0;
+
+                return `
+                <article class="bg-slatepanel border border-slateborder ${styles.cardHover} rounded-lg overflow-hidden flex flex-col justify-between transition-all duration-200 group">
+                    <div>
+                        <!-- Card Graphic Header -->
+                        <div onclick="openArticleModal('${article.id}')" class="h-44 relative overflow-hidden border-b border-slateborder cursor-pointer">
+                            ${generateTacticalSVG(article.theme, article.codeTag)}
+                            <div class="absolute inset-0 scanlines pointer-events-none"></div>
+                            <button 
+                                onclick="toggleBookmark('${article.id}', event)" 
+                                title="${isSaved ? 'Remove Bookmark' : 'Bookmark Intel'}"
+                                class="absolute top-3 right-3 p-2 rounded bg-obsidian/85 border ${isSaved ? 'border-amber-400 text-amber-400' : 'border-slateborder text-slate-300 hover:text-white'} transition-colors cursor-pointer"
+                            >
+                                <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Card Text Content -->
+                        <div class="p-5">
+                            <div class="flex items-center justify-between gap-2 mb-2.5 font-mono text-[11px]">
+                                <span class="px-2 py-0.5 rounded font-bold uppercase ${styles.badge}">
+                                    ${article.category}
+                                </span>
+                                <span class="text-slate-400">${article.date}</span>
+                            </div>
+
+                            <h3 onclick="openArticleModal('${article.id}')" class="font-display font-bold text-xl text-white group-hover:${styles.accentText} transition-colors leading-snug mb-2.5 cursor-pointer">
+                                ${article.title}
+                            </h3>
+
+                            <p class="text-slate-400 text-sm leading-relaxed line-clamp-3">
+                                ${article.excerpt}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="px-5 py-3.5 bg-obsidian/50 border-t border-slateborder flex items-center justify-between text-xs font-mono">
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <span>${article.readTime}</span>
+                            <span>•</span>
+                            <span class="flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                ${commentCount}
+                            </span>
+                        </div>
+
+                        <button onclick="openArticleModal('${article.id}')" class="${styles.accentText} hover:underline font-bold uppercase flex items-center gap-1 cursor-pointer">
+                            Read Intel →
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Category Filtering
+        function setCategoryFilter(category) {
+            currentCategory = category;
+            showOnlySaved = false;
+            updateSavedButtonStyle();
+
+            // Update tab button styles
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-tab active-tab px-3.5 py-2 rounded font-display font-bold uppercase tracking-wider text-sm transition-all whitespace-nowrap bg-white text-obsidian';
+                } else {
+                    btn.className = 'filter-tab px-3.5 py-2 rounded font-display font-bold uppercase tracking-wider text-sm transition-all whitespace-nowrap bg-slatepanel text-slate-300 border border-slateborder hover:border-slate-500 hover:text-white flex items-center gap-1.5';
+                }
+            });
+
+            renderHero();
+            renderArticles();
+        }
+
+        function handleSearch(val) {
+            currentSearch = val;
+            renderHero();
+            renderArticles();
+        }
+
+        function quickTagSearch(tag) {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = tag;
+            currentSearch = tag;
+            showOnlySaved = false;
+            updateSavedButtonStyle();
+            renderHero();
+            renderArticles();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSavedFilter() {
+            showOnlySaved = !showOnlySaved;
+            updateSavedButtonStyle();
+            renderHero();
+            renderArticles();
+        }
+
+        function updateSavedButtonStyle() {
+            const btn = document.getElementById('bookmarkFilterBtn');
+            if (showOnlySaved) {
+                btn.classList.add('text-amber-400', 'font-bold');
+            } else {
+                btn.classList.remove('text-amber-400', 'font-bold');
+            }
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            currentCategory = 'ALL';
+            currentSearch = '';
+            showOnlySaved = false;
+            document.getElementById('searchInput').value = '';
+            updateSavedButtonStyle();
+            setCategoryFilter('ALL');
+        }
+
+        // Bookmark Management
+        function toggleBookmark(id, event) {
+            if (event) event.stopPropagation();
+            if (bookmarkedIds.includes(id)) {
+                bookmarkedIds = bookmarkedIds.filter(item => item !== id);
+            } else {
+                bookmarkedIds.push(id);
+            }
+            saveState();
+            renderHero();
+            renderArticles();
+            if (activeModalArticleId === id) {
+                updateModalBookmarkUI(id);
+            }
+        }
+
+        function toggleCurrentArticleBookmark() {
+            if (!activeModalArticleId) return;
+            toggleBookmark(activeModalArticleId);
+        }
+
+        function updateModalBookmarkUI(id) {
+            const isSaved = bookmarkedIds.includes(id);
+            const btn = document.getElementById('modalBookmarkBtn');
+            const text = document.getElementById('modalBookmarkText');
+            if (isSaved) {
+                btn.classList.add('border-amber-400', 'text-amber-400');
+                text.textContent = 'BOOKMARKED';
+            } else {
+                btn.classList.remove('border-amber-400', 'text-amber-400');
+                text.textContent = 'BOOKMARK';
+            }
+        }
+
+        // Full Article Reader Modal
+        function openArticleModal(id) {
+            const article = articles.find(a => a.id === id);
+            if (!article) return;
+
+            activeModalArticleId = id;
+            const styles = getThemeStyles(article.theme);
+
+            const badge = document.getElementById('modalCategoryBadge');
+            badge.className = `px-2.5 py-0.5 rounded font-bold uppercase ${styles.badge}`;
+            badge.textContent = article.category;
+
+            document.getElementById('modalReadTime').textContent = article.readTime;
+            document.getElementById('modalBannerContainer').innerHTML = generateTacticalSVG(article.theme, article.codeTag);
+            document.getElementById('modalTitle').textContent = article.title;
+            document.getElementById('modalAuthor').textContent = article.author;
+            document.getElementById('modalDate').textContent = article.date;
+            document.getElementById('modalPatchTag').textContent = article.codeTag;
+            document.getElementById('modalBody').innerHTML = article.content;
+
+            updateModalBookmarkUI(id);
+            renderModalComments(article);
+
+            const modal = document.getElementById('articleModal');
+            modal.classList.remove('hidden');
+            modal.scrollTop = 0;
+            document.getElementById('readingProgressBar').style.width = '0%';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticleModal() {
+            document.getElementById('articleModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeModalArticleId = null;
+        }
+
+        // Reading Progress Listener inside Modal
+        document.getElementById('articleModal').addEventListener('scroll', function() {
+            const el = this;
+            const scrollTop = el.scrollTop;
+            const scrollHeight = el.scrollHeight - el.clientHeight;
+            const pct = scrollHeight > 0 ? Math.min(100, Math.round((scrollTop / scrollHeight) * 100)) : 0;
+            document.getElementById('readingProgressBar').style.width = pct + '%';
+        });
+
+        // Copy Share Link / Summary using execCommand fallback
+        function shareCurrentArticle() {
+            const article = articles.find(a => a.id === activeModalArticleId);
+            if (!article) return;
+            const shareString = `DROPZONE // BR CHRONICLES: ${article.title} (${article.category})`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareString;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const shareText = document.getElementById('modalShareText');
+            shareText.textContent = 'COPIED!';
+            setTimeout(() => {
+                shareText.textContent = 'SHARE';
+            }, 2000);
+        }
+
+        // Comments Rendering & Submission
+        function renderModalComments(article) {
+            const list = document.getElementById('modalCommentsList');
+            const countEl = document.getElementById('modalCommentCount');
+            const comments = article.comments || [];
+            countEl.textContent = comments.length;
+
+            if (comments.length === 0) {
+                list.innerHTML = `<p class="text-xs font-mono text-slate-500 py-3">No squad comms recorded yet. Be the first operator to weigh in.</p>`;
+                return;
+            }
+
+            list.innerHTML = comments.map(c => `
+                <div class="bg-obsidian/80 border border-slateborder rounded p-3.5">
+                    <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+                        <span class="text-warzone font-bold">@${escapeHTML(c.author)}</span>
+                        <span class="text-slate-500">${escapeHTML(c.time)}</span>
+                    </div>
+                    <p class="text-sm text-slate-300">${escapeHTML(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitComment(e) {
+            e.preventDefault();
+            if (!activeModalArticleId) return;
+
+            const authorInput = document.getElementById('commentAuthorInput');
+            const textInput = document.getElementById('commentTextInput');
+            const article = articles.find(a => a.id === activeModalArticleId);
+
+            if (!article) return;
+            if (!article.comments) article.comments = [];
+
+            article.comments.unshift({
+                author: authorInput.value.trim(),
+                time: 'JUST NOW',
+                text: textInput.value.trim()
+            });
+
+            authorInput.value = '';
+            textInput.value = '';
+
+            saveState();
+            renderModalComments(article);
+            renderArticles();
+        }
+
+        // Write / Submit New Post Modal
+        function openWriteModal() {
+            document.getElementById('writeModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeWriteModal() {
+            document.getElementById('writeModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function publishNewArticle(e) {
+            e.preventDefault();
+
+            const category = document.getElementById('newPostCategory').value;
+            const author = document.getElementById('newPostAuthor').value.trim().toUpperCase();
+            const title = document.getElementById('newPostTitle').value.trim();
+            const excerpt = document.getElementById('newPostExcerpt').value.trim();
+            const rawContent = document.getElementById('newPostContent').value.trim();
+
+            let theme = 'cross';
+            if (category === 'Apex Legends') theme = 'apex';
+            else if (category === 'PUBG: Battlegrounds') theme = 'pubg';
+            else if (category === 'Call of Duty: Warzone') theme = 'warzone';
+
+            // Convert newlines into clean paragraphs
+            const formattedParagraphs = rawContent
+                .split('\n')
+                .filter(line => line.trim() !== '')
+                .map(p => `<p>${escapeHTML(p)}</p>`)
+                .join('');
+
+            const newArticle = {
+                id: 'custom-' + Date.now(),
+                featured: false,
+                category: category,
+                theme: theme,
+                codeTag: 'COMMUNITY INTEL // LIVE',
+                date: 'NOV 27, 2026',
+                readTime: Math.max(2, Math.ceil(rawContent.split(' ').length / 180)) + ' MIN READ',
+                author: author,
+                title: title,
+                excerpt: excerpt,
+                tags: [category, 'Community Intel'],
+                content: formattedParagraphs,
+                comments: []
+            };
+
+            articles.unshift(newArticle);
+            saveState();
+
+            // Reset form & close modal
+            e.target.reset();
+            closeWriteModal();
+            setCategoryFilter('ALL');
+        }
+
+        // Newsletter Form Handler
+        function handleNewsletterSubmit(e) {
+            e.preventDefault();
+            const feedback = document.getElementById('newsletterFeedback');
+            feedback.classList.remove('hidden');
+            document.getElementById('newsletterEmail').value = '';
+        }
+
+        // XSS Protection Helper for User-Generated Content
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // Keyboard ESC closes open modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeArticleModal();
+                closeWriteModal();
+            }
+        });
+
+        // Initialize App
+        updateSavedCounter();
+        renderHero();
+        renderArticles();
+    </script>
+</body>
+</html>
